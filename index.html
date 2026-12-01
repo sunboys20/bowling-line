@@ -314,7 +314,7 @@ table.rt td.n,table.rt th.n{text-align:right;font-family:var(--f-mono)}
       <p>어디에 서서, 어느 스팟을 보고 던지면, 어느 핀을 맞힐까?</p>
     </div>
     <button class="pchip" id="pchip" aria-label="선수 바꾸기"><span class="av" id="pAv">?</span><b id="pName">선수 선택</b><span class="meta" id="pMeta"></span></button>
-    <button class="btn primary" id="instBtn" hidden>📲 설치</button>
+    <button class="btn primary" id="instBtn" data-inst-open hidden>📲 설치</button>
     <div class="seg modes" role="group" aria-label="모드">
       <button data-am="free"><span class="deskonly">직접 해보기</span><span class="mobonly">직접</span></button>
       <button data-am="answer">답안지</button>
@@ -519,6 +519,7 @@ table.rt td.n,table.rt th.n{text-align:right;font-family:var(--f-mono)}
   <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
     <h2 id="pkTitle">누가 칠까요?</h2>
     <div id="pkBody" style="display:flex;flex-direction:column;gap:14px"></div>
+    <button class="btn" data-inst-open hidden>📲 홈 화면에 설치 (인터넷 없이도 열려요)</button>
   </div>
 </div>
 
@@ -1549,8 +1550,8 @@ cMini.addEventListener('click', e => {
   centerOn(miniCam.iY(e.clientY - r.top), true);
 });
 document.addEventListener('keydown', e => {
-  if (!$('picker').hidden) { if (e.key === 'Escape') closePicker(); return; }
   if (!$('instBox').hidden) return;
+  if (!$('picker').hidden) { if (e.key === 'Escape') closePicker(); return; }
   if (e.target instanceof Element && e.target.closest('input, textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); throwBall(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -2312,7 +2313,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   const safari = ios && !inApp && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|GSA\//.test(ua);
   let evt = null;
   const installed = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
-  const refresh = () => { $('instBtn').hidden = installed(); };
+  const refresh = () => { document.querySelectorAll('[data-inst-open]').forEach(b => { b.hidden = installed(); }); };
   const K = t => `<b style="display:inline-block;border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:0 6px">${t}</b>`;
   function open() {
     let body, acts = '';
@@ -2349,7 +2350,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     if (android) location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`;
     else if (kakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u.href);
   }
-  $('instBtn').addEventListener('click', open);
+  document.addEventListener('click', e => { if (e.target.closest('[data-inst-open]')) open(); });
   $('instBox').addEventListener('click', async e => {
     if (e.target === $('instBox')) return close();
     const a = (e.target.closest('[data-i]') || {}).dataset?.i;
