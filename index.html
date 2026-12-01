@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="볼링라인">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 :root{
   --bg:#e9edf2; --panel:#ffffff; --panel-2:#f3f5f8; --ink:#16202b; --ink-2:#4b5667; --ink-3:#7a8595;
@@ -314,6 +314,7 @@ table.rt td.n,table.rt th.n{text-align:right;font-family:var(--f-mono)}
       <p>어디에 서서, 어느 스팟을 보고 던지면, 어느 핀을 맞힐까?</p>
     </div>
     <button class="pchip" id="pchip" aria-label="선수 바꾸기"><span class="av" id="pAv">?</span><b id="pName">선수 선택</b><span class="meta" id="pMeta"></span></button>
+    <button class="btn primary" id="instBtn" hidden>📲 설치</button>
     <div class="seg modes" role="group" aria-label="모드">
       <button data-am="free"><span class="deskonly">직접 해보기</span><span class="mobonly">직접</span></button>
       <button data-am="answer">답안지</button>
@@ -1549,6 +1550,7 @@ cMini.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (!$('picker').hidden) { if (e.key === 'Escape') closePicker(); return; }
+  if (!$('instBox').hidden) return;
   if (e.target instanceof Element && e.target.closest('input, textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); throwBall(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -2288,6 +2290,79 @@ layout();
 requestAnimationFrame(() => { drawAll(); jumpTo('approach', false); draw(); });
 if (!curPlayer()) { CUR = null; openPicker(); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+<div class="picker" id="instBox" hidden>
+  <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <h2 id="instTitle">홈 화면에 설치</h2>
+    <div id="instBody" style="display:flex;flex-direction:column;gap:12px;font-size:14px"></div>
+    <div class="row" id="instActs"></div>
+  </div>
+</div>
+<script>
+// Install: Android/PC Chrome -> the browser's own install prompt; iPhone -> Share > Add to Home Screen;
+// in-app browsers (KakaoTalk etc.) can't install -> open in Chrome/Safari.
+(() => {
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua), kakao = /KAKAOTALK/i.test(ua);
+  const inApp = kakao || /Instagram|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|\bBAND\//i.test(ua);
+  const safari = ios && !inApp && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|GSA\//.test(ua);
+  let evt = null;
+  const installed = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  const refresh = () => { $('instBtn').hidden = installed(); };
+  const K = t => `<b style="display:inline-block;border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:0 6px">${t}</b>`;
+  function open() {
+    let body, acts = '';
+    if (inApp) {
+      const where = ios ? '사파리' : '크롬';
+      body = `<p style="margin:0">카톡 같은 앱 안에서는 <b>설치가 안 되고</b>, 기록도 따로 저장돼요. <b>${where}</b>에서 열어 설치해 주세요.</p>
+        <p class="note">단추가 안 되면 오른쪽 위(아이폰 카톡은 오른쪽 아래) ${K('⋮')} 또는 ${K('⋯')} → ${K('다른 브라우저로 열기')}</p>`;
+      if (android || kakao) acts += `<button class="btn primary" data-i="out">${where}로 열기</button>`;
+      acts += '<button class="btn" data-i="copy">주소 복사</button>';
+    } else if (evt) {
+      body = `<p style="margin:0">아래 [설치]를 누르고, 나오는 창에서 ${K('설치')}를 누르면 홈 화면에 <b>볼링라인</b> 아이콘이 생겨요. 인터넷이 없어도 열려요.</p>`;
+      acts = '<button class="btn primary" data-i="prompt">설치</button>';
+    } else if (ios) {
+      body = safari
+        ? `<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>화면 맨 아래 ${K('공유 ⬆')} 단추 (안 보이면 오른쪽 아래 ${K('⋯')} → ${K('공유')})</li><li>목록을 올려 ${K('홈 화면에 추가')}</li><li>오른쪽 위 ${K('추가')}</li></ol>`
+        : `<p style="margin:0">아이폰은 <b>사파리</b>에서만 홈 화면에 추가돼요. 주소를 복사해 사파리에서 열어 주세요.</p>`;
+      if (!safari) acts = '<button class="btn primary" data-i="copy">주소 복사</button>';
+    } else {
+      body = `<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>브라우저 메뉴 — 크롬은 오른쪽 위 ${K('⋮')}, 삼성 인터넷은 아래 ${K('≡')}</li><li>${K('홈 화면에 추가')} 또는 ${K('앱 설치')}</li><li>${K('설치')} 또는 ${K('추가')}</li></ol>
+        <p class="note">PC 크롬은 주소창 오른쪽의 설치 아이콘을 눌러요.</p>`;
+    }
+    $('instBody').innerHTML = body + '<p class="note">설치한 뒤에는 홈 화면 아이콘으로 여세요. 선수와 기록은 연 곳마다 따로 저장돼요.</p>';
+    $('instActs').innerHTML = acts + '<button class="btn ghost" data-i="close">닫기</button>';
+    $('instBox').hidden = false;
+    $('instActs').querySelector('button').focus();
+  }
+  const close = () => { $('instBox').hidden = true; };
+  async function copy() {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); $('instBody').insertAdjacentHTML('beforeend', '<p class="note"><b>복사했어요.</b> 브라우저 주소창에 붙여 넣으세요.</p>'); }
+    catch (e) { prompt('이 주소를 길게 눌러 복사하세요', location.href.split('#')[0]); }
+  }
+  function out() {
+    const u = new URL(location.href);
+    if (android) location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`;
+    else if (kakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u.href);
+  }
+  $('instBtn').addEventListener('click', open);
+  $('instBox').addEventListener('click', async e => {
+    if (e.target === $('instBox')) return close();
+    const a = (e.target.closest('[data-i]') || {}).dataset?.i;
+    if (a === 'close') close();
+    else if (a === 'copy') copy();
+    else if (a === 'out') out();
+    else if (a === 'prompt' && evt) { const ev = evt; evt = null; close(); try { await ev.prompt(); } catch (err) { open(); } }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('instBox').hidden) close(); });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; });
+  window.addEventListener('appinstalled', () => { evt = null; close(); refresh(); });
+  refresh();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 
