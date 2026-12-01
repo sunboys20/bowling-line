@@ -1,0 +1,2288 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>볼링 라인 연습</title>
+<meta name="description" content="어디에 서서 어느 스팟을 보고 던지면 어느 핀을 맞히는지 연습하는 볼링 레인 시뮬레이터">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#e9edf2; --panel:#ffffff; --panel-2:#f3f5f8; --ink:#16202b; --ink-2:#4b5667; --ink-3:#7a8595;
+  --line:#d5dce5; --accent:#c8102e; --accent-soft:#fbe7ea; --accent-ink:#ffffff;
+  --good:#17804a; --good-soft:#e2f4ea; --warn:#9a6300; --warn-soft:#fbf0dc;
+  --blue:#1f56c9; --chip:#eef1f5; --shadow:0 1px 2px rgba(20,30,45,.06),0 4px 14px rgba(20,30,45,.06);
+  --f-display:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f141b; --panel:#171e28; --panel-2:#1e2733; --ink:#e8edf3; --ink-2:#a3aebd; --ink-3:#768296;
+    --line:#2a3544; --accent:#ff4d62; --accent-soft:#3a1a22; --accent-ink:#ffffff;
+    --good:#4cc98a; --good-soft:#15301f; --warn:#f0b44c; --warn-soft:#33270f;
+    --blue:#6f9bff; --chip:#222c39; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f141b; --panel:#171e28; --panel-2:#1e2733; --ink:#e8edf3; --ink-2:#a3aebd; --ink-3:#768296;
+  --line:#2a3544; --accent:#ff4d62; --accent-soft:#3a1a22; --accent-ink:#ffffff;
+  --good:#4cc98a; --good-soft:#15301f; --warn:#f0b44c; --warn-soft:#33270f;
+  --blue:#6f9bff; --chip:#222c39; --shadow:none;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:12px;padding-inline:16px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}
+.brand h1{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.5px;margin:0;line-height:1.1}
+.brand h1 i{font-style:normal;color:var(--accent)}
+.brand p{margin:0;color:var(--ink-2);font-size:13px}
+.top .spacer{flex:1}
+.seg{display:inline-flex;background:var(--chip);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-weight:600;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* ---------- panels ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.card h2 .tag{font-family:var(--f-mono);font-size:11px;background:var(--chip);color:var(--ink-2);padding:1px 7px;border-radius:5px;letter-spacing:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.field .lab span:first-child{font-weight:600;font-size:13px}
+.field .val{font-family:var(--f-mono);font-weight:600;font-size:15px;white-space:nowrap}
+.field .val small{font-family:var(--f-body);font-weight:500;font-size:12px;color:var(--ink-2);margin-left:3px}
+.field .hint{font-size:12px;color:var(--ink-3);margin-top:-2px}
+.step{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center}
+.step button{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);font-size:18px;font-weight:600;line-height:1}
+.step button:active{transform:translateY(1px)}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px;margin:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.quick button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+
+/* hook buttons */
+.hooks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hooks button{border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:0}
+.hooks button svg{width:22px;height:40px;display:block}
+.hooks button svg path{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round}
+.hooks button svg circle{fill:var(--ink-2)}
+.hooks button b{font-family:var(--f-mono);font-size:12px;color:var(--ink-2)}
+.hooks button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.hooks button[aria-pressed="true"] svg path{stroke:var(--accent)}
+.hooks button[aria-pressed="true"] svg circle{fill:var(--accent)}
+.hooks button[aria-pressed="true"] b{color:var(--accent)}
+.hookname{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.hookname b{font-weight:700}
+.hookname span{color:var(--ink-2)}
+
+/* result */
+.deckbox{position:relative}
+.deckbox canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.result .deckbox{border-radius:10px;overflow:hidden;background:#1b1d22;aspect-ratio:1/1.05;max-width:100%}
+.res-kind{font-family:var(--f-display);font-size:30px;line-height:1.1;letter-spacing:.5px}
+.res-kind.strike{color:var(--accent)}
+.res-kind.spare{color:var(--good)}
+.res-kind.gutter{color:var(--ink-3)}
+.res-sub{color:var(--ink-2);font-size:13px}
+.pillrow{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--ink-2)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--accent-soft);color:var(--accent)}
+.play{white-space:nowrap;border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.play svg{width:14px;height:14px;fill:currentColor}
+
+/* readouts */
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:13px}
+.readout dt{color:var(--ink-2)}
+.readout dd{margin:0;text-align:right;font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
+.readout dd small{font-family:var(--f-body);font-weight:500;color:var(--ink-3);font-size:12px;margin-left:4px}
+.readout .sep{grid-column:1/-1;border-top:1px dashed var(--line);margin:2px 0}
+
+/* rack & helper */
+.racks{display:flex;flex-wrap:wrap;gap:6px}
+.racks button{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;font-family:var(--f-mono)}
+.racks button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.goal{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tri{display:grid;grid-template-columns:repeat(8,15px);grid-auto-rows:26px;gap:2px 0}
+.tri button{grid-column:span 2;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);font-family:var(--f-mono);font-size:11px;font-weight:600;padding:0;justify-self:center}
+.tri button:disabled{opacity:.25;cursor:default}
+.tri button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.goal .pocketbtn{border:1.5px solid var(--line);background:var(--panel-2);border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px}
+.goal .pocketbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sugg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--panel-2)}
+.sugg .t{font-size:12px;color:var(--ink-2);font-weight:600}
+.sugg .v{font-size:15px;font-weight:700}
+.sugg .v .num{font-size:15px}
+.sugg .p{font-size:12px;color:var(--ink-2)}
+.sugg button{grid-row:1/4;grid-column:2;border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px}
+.sugg button:disabled{opacity:.3;cursor:default}
+.rule{font-size:13px;color:var(--ink-2);background:var(--chip);border-radius:10px;padding:10px 12px}
+.rule b{color:var(--ink)}
+.tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
+.tips b{color:var(--ink)}
+
+/* lane */
+.lanewrap{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;min-height:0}
+.lcol{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.lhead{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-height:32px}
+.lhead b{font-size:13px;font-weight:700}
+.lhead .cap{color:var(--ink-3);font-size:12px}
+.jump{display:inline-flex;gap:3px;background:var(--chip);padding:3px;border-radius:9px}
+.jump button{border:0;background:transparent;padding:4px 10px;border-radius:6px;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.jump button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.miniscroll{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:10px;background:#1b1d22}
+.miniscroll canvas{display:block;width:100%;height:300px;cursor:pointer;touch-action:manipulation}
+.scroller{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:10px;background:#1b1d22;scrollbar-gutter:stable;overscroll-behavior:contain}
+.sec{position:relative}
+.sec h3{position:sticky;top:0;z-index:2;margin:0;display:flex;align-items:baseline;gap:8px;padding:6px 10px;background:rgba(18,22,29,.9);color:#eef2f7;font-size:13px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)}
+.sec h3 span{font-weight:500;color:#9aa6b6;font-size:12px}
+.sec canvas{display:block;width:100%;height:200px;touch-action:pan-y;cursor:crosshair}
+.gapnote{padding:12px 10px;text-align:center;color:#aab4c2;font-size:12px;background:repeating-linear-gradient(135deg,#1b1d22 0 8px,#24272e 8px 16px)}
+.hover{position:absolute;pointer-events:none;background:rgba(15,18,24,.86);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;font-family:var(--f-mono);transform:translate(12px,-120%);z-index:5}
+.toast{position:absolute;left:60%;top:44px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:6}
+.toast.on{opacity:1}
+.res-kind.ready{color:var(--ink-2)}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}70%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.card.flash{animation:flash 1.6s ease-out}
+@media (prefers-reduced-motion:reduce){.card.flash{animation:none;box-shadow:0 0 0 3px var(--accent)}}
+
+[hidden]{display:none!important}
+/* header: player + app modes */
+.pchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;max-width:100%}
+.pchip .av{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.pchip b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip .meta{color:var(--ink-2);font-size:12px;white-space:nowrap}
+.modes button{padding:7px 14px;font-size:13.5px}
+.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:12.5px;color:var(--ink-3);margin:0}
+
+/* answer sheet */
+.anshead{font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
+.anshead b{color:var(--ink)}
+.ansgroup{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink-2);margin-top:6px;display:flex;align-items:center;gap:8px}
+.ansgroup::after{content:"";flex:1;border-top:1px solid var(--line)}
+.ans{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.ans-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ans-t{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.ans-t b{font-size:14px}
+.ans-t b small{font-weight:500;color:var(--ink-2);font-size:12px}
+.dir{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--ink-2)}
+.ans-m{font-size:13.5px}
+.ans-m .num{font-weight:700;font-size:15px}
+.ans-m small{color:var(--ink-2);font-size:12px}
+.ans-s{font-size:12px;color:var(--ink-2)}
+.ans .go{align-self:flex-start;margin-top:4px;padding:6px 12px}
+.ans.pending .ans-m{color:var(--ink-3)}
+svg.leave{width:62px;height:42px;display:block;flex:none}
+svg.leave circle{fill:none;stroke:var(--ink-3);stroke-width:1.3}
+svg.leave circle.on{fill:var(--accent);stroke:var(--accent)}
+
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--ink-2)}
+.qtop b{color:var(--ink);font-size:15px}
+.qleave{display:flex;align-items:center;gap:14px}
+.qleave svg.leave{width:84px;height:57px}
+.qleave .nm{font-family:var(--f-display);font-size:26px;line-height:1.15}
+.qleave .nm small{font-family:var(--f-body);font-size:13px;color:var(--ink-2)}
+.qmsg{font-size:13px;color:var(--ink-2);margin:0}
+.qmsg b{color:var(--ink)}
+.qres{border-radius:10px;padding:10px 12px;font-size:13.5px}
+.qres.ok{background:var(--good-soft);color:var(--good)}
+.qres.no{background:var(--accent-soft);color:var(--accent)}
+.qres b{font-size:16px;margin-right:6px}
+.qlist{display:flex;flex-wrap:wrap;gap:6px}
+.qlist span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);font-family:var(--f-mono)}
+.qlist span.ok{background:var(--good-soft);color:var(--good)}
+.qlist span.no{background:var(--accent-soft);color:var(--accent)}
+
+/* move quiz options */
+.opts{display:grid;gap:8px}
+.btn.opt{text-align:left;font-weight:600;padding:10px 12px}
+.btn.opt:hover{border-color:var(--accent)}
+
+/* 10-frame scoreboard */
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) minmax(0,1.5fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel-2)}
+.fr{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.fr:last-child{border-right:0}
+.fr .fn{font-size:10px;color:var(--ink-3);text-align:center;border-bottom:1px solid var(--line);padding:1px 0}
+.fr .mk{display:flex;justify-content:flex-end;font-family:var(--f-mono);font-size:11px;font-weight:600;min-height:17px}
+.fr .mk span{width:14px;text-align:center;border-left:1px solid var(--line);border-bottom:1px solid var(--line);line-height:16px}
+.fr .tt{font-family:var(--f-mono);font-weight:700;font-size:12.5px;text-align:center;padding:2px 0;min-height:20px;font-variant-numeric:tabular-nums}
+.fr.cur{background:var(--accent-soft)}
+.bigscore{font-family:var(--f-display);font-size:34px;line-height:1}
+
+/* records */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat .k{font-size:12px;color:var(--ink-2)}
+.stat .v{font-family:var(--f-mono);font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.stat .v small{font-family:var(--f-body);font-size:12px;color:var(--ink-3);font-weight:500;margin-left:4px}
+.rtable-wrap{overflow-x:auto}
+table.rt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.rt th{font-weight:600;color:var(--ink-2);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.rt td{padding:5px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.rt td.n,table.rt th.n{text-align:right;font-family:var(--f-mono)}
+.bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;min-width:40px;flex:1}
+.bar i{display:block;height:100%;background:var(--good)}
+.empty{font-size:13px;color:var(--ink-3);margin:4px 0 0}
+
+/* player picker */
+.picker{position:fixed;inset:0;z-index:50;background:rgba(8,12,18,.62);display:grid;place-items:center;padding:16px}
+.picker-card{width:min(580px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:14px;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.picker-card h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.3px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel-2)}
+.prow .av{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.prow .info b{font-size:15px}
+.prow .info div{font-size:12px;color:var(--ink-2)}
+.prow .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.pform{display:flex;flex-direction:column;gap:14px}
+.pform input[type=text]{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);width:100%}
+.mini-step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.mini-step button{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);font-size:18px;font-weight:600}
+.mini-step .num{text-align:center;font-weight:600;font-size:17px}
+
+/* ---------- PC layout ---------- */
+#app.pc{display:grid;grid-template-rows:auto 1fr;height:100%}
+#app.pc .stage{display:grid;grid-template-columns:320px minmax(440px,1fr) 340px;grid-template-areas:"left lane right";gap:16px;padding-inline:16px;padding-block:0 16px;min-height:0}
+#app.pc .col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+#app.pc #colL{grid-area:left} #app.pc #colR{grid-area:right}
+#app.pc .lanewrap{grid-area:lane}
+#app.pc .mstrip,#app.pc .tabbar,#app.pc .tabpanel{display:none}
+@media (max-width:1180px){
+  #app.pc .stage{grid-template-columns:300px minmax(440px,1fr);grid-template-areas:"left lane" "right lane";grid-template-rows:1fr 1fr}
+}
+
+/* ---------- phone layout ---------- */
+#app.m .top{padding-block:10px 8px}
+#app.m .brand h1{font-size:21px}
+#app.m .brand p{display:none}
+#app.m .stage{display:flex;flex-direction:column;gap:10px;padding-inline:12px;padding-block:0 24px}
+#app.m .col{display:none}
+#app.m .lanewrap{height:min(68vh,660px);min-height:400px;gap:6px}
+#app.m .lhead .cap{display:none}
+#app.m .jump button{padding:4px 8px;font-size:12px}
+#app.m .miniscroll,#app.m .scroller{border-radius:8px}
+.taphint{margin:-4px 2px 0;font-size:12px;color:var(--ink-3)}
+#app.m .mstrip .deckbox{width:92px;aspect-ratio:1/1.05;border-radius:8px;overflow:hidden;background:#1b1d22}
+#app.m .mstrip{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#app.m .mstrip .res-kind{font-size:22px}
+#app.m .mstrip .play{padding:10px 12px}
+#app.m .tabbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--chip);padding:4px;border-radius:11px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+#app.m .tabbar button{border:0;background:transparent;padding:9px 0;border-radius:8px;font-weight:700;font-size:14px;color:var(--ink-2)}
+#app.m .tabbar button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#app.m .tabpanel{display:flex;flex-direction:column;gap:10px}
+#app.m .result{display:none}
+#app.m .step{grid-template-columns:48px 1fr 48px}
+#app.m .step button{height:44px;font-size:22px}
+#app.m .hooks button svg{height:34px}
+#app.m .deskonly{display:none}
+#app.pc .mobonly{display:none}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+#app.m .modes{order:5;width:100%;display:grid;grid-template-columns:repeat(5,1fr)}
+#app.m .modes button{padding:8px 0}
+#app[data-am="answer"] #gResult .deckbox,#app[data-am="quiz"] #gResult .deckbox,#app[data-am="game"] #gResult .deckbox{display:none}
+#app.m:not([data-am="free"]) .tabbar{display:none}
+#app.m[data-am="rec"] .mstrip,#app.m[data-am="rec"] .taphint{display:none}
+#app:not([data-am="free"]) #saveLine{display:none}
+</style>
+
+<div id="app" class="pc">
+  <header class="top">
+    <div class="brand">
+      <h1><i>볼링</i> 라인 연습</h1>
+      <p>어디에 서서, 어느 스팟을 보고 던지면, 어느 핀을 맞힐까?</p>
+    </div>
+    <button class="pchip" id="pchip" aria-label="선수 바꾸기"><span class="av" id="pAv">?</span><b id="pName">선수 선택</b><span class="meta" id="pMeta"></span></button>
+    <div class="seg modes" role="group" aria-label="모드">
+      <button data-am="free"><span class="deskonly">직접 해보기</span><span class="mobonly">직접</span></button>
+      <button data-am="answer">답안지</button>
+      <button data-am="quiz">퀴즈</button>
+      <button data-am="game">게임</button>
+      <button data-am="rec">기록</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="화면 종류">
+      <button id="modePC" aria-pressed="true">PC 화면</button>
+      <button id="modeM" aria-pressed="false">폰 화면</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="col" id="colL"></div>
+
+    <section class="lanewrap" id="lanewrap">
+      <div class="lcol lcol-mini">
+        <div class="lhead"><b>전체</b><span class="cap" id="miniCap"></span></div>
+        <div class="miniscroll" id="miniscroll"><canvas id="mini" aria-label="레인 전체. 누르면 오른쪽 칸이 그 자리로 갑니다"></canvas></div>
+      </div>
+      <div class="lcol">
+        <div class="lhead">
+          <div class="jump" role="group" aria-label="바로 가기"><button data-jump="approach">① 어프로치</button><button data-jump="spot">② 스팟</button><button data-jump="pins">③ 핀</button></div>
+          <span class="cap" id="detailCap">위가 핀</span>
+        </div>
+        <div class="scroller" id="scroller">
+          <section class="sec" id="secP"><h3>③ 핀 <span>누르면 목표 핀</span></h3><canvas id="cvP" data-panel="pins" aria-label="핀과 레인 끝. 누르면 목표 핀이 바뀝니다"></canvas></section>
+          <div class="gapnote">53ft ~ 18ft 구간은 생략 · 왼쪽 ‘전체’에 보여요</div>
+          <section class="sec" id="secS"><h3>② 스팟 <span>누르면 조준점</span></h3><canvas id="cvS" data-panel="spot" aria-label="레인 앞쪽 스팟. 누르면 조준점이 바뀝니다"></canvas></section>
+          <section class="sec" id="secA"><h3>① 어프로치 <span>누르면 발 위치</span></h3><canvas id="cvA" data-panel="approach" aria-label="어프로치. 누르면 발 위치가 바뀝니다"></canvas></section>
+        </div>
+      </div>
+      <div class="hover" id="hover" hidden></div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <div class="col" id="colR"></div>
+
+    <!-- phone-only pieces -->
+    <p class="taphint mobonly">위가 핀이에요. 칸을 누르면 <b>발 위치·조준점·목표 핀</b>이 바뀌고, 결과는 <b>던진 뒤에</b> 나와요.</p>
+    <div class="mstrip" id="mstrip">
+      <div class="deckbox"><canvas id="deckM" aria-label="핀 확대"></canvas></div>
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+        <div class="res-kind" id="resKindM">-</div>
+        <div class="res-sub" id="resSubM"></div>
+        <div class="pillrow" id="pillsM"></div>
+      </div>
+      <button class="play" id="playM"><svg viewBox="0 0 10 10"><path d="M1 0.5 9.5 5 1 9.5z"/></svg>던지기</button>
+    </div>
+    <nav class="tabbar" id="tabbar" aria-label="설정 탭">
+      <button data-tab="stance">발</button>
+      <button data-tab="spot">스팟</button>
+      <button data-tab="ball">구질</button>
+      <button data-tab="practice">연습</button>
+      <button data-tab="nums">수치</button>
+    </nav>
+    <div class="tabpanel" id="tabpanel"></div>
+  </main>
+
+  <!-- groups (moved into place by layout()) -->
+  <div hidden id="groups">
+    <section class="card" id="gStance" data-tab="stance">
+      <h2>발 위치 <span class="tag">스탠스</span></h2>
+      <div class="field">
+        <div class="lab"><span id="lblFoot">서는 곳 (왼발 가운데)</span><span class="val"><span id="vStance">20</span><small>보드</small></span></div>
+        <div class="step"><button data-step="stance:L" aria-label="왼쪽으로">←</button><input type="range" id="rStance" min="1" max="45" step="0.5"><button data-step="stance:R" aria-label="오른쪽으로">→</button></div>
+        <div class="hint" id="hStance"></div>
+      </div>
+      <div class="field">
+        <div class="lab"><span>파울라인에서 거리</span><span class="val"><span id="vFt">15</span><small>ft</small></span></div>
+        <div class="step"><button data-step="stanceFt:-0.5" aria-label="가깝게">−</button><input type="range" id="rFt" min="8" max="18" step="0.5"><button data-step="stanceFt:0.5" aria-label="멀게">+</button></div>
+        <div class="quick" id="qFt"><button data-ft="12">12ft 도트 (4걸음)</button><button data-ft="15">15ft 도트 (5걸음)</button></div>
+      </div>
+      <div class="field">
+        <div class="lab"><span>걸어가며 옆으로 흐름</span><span class="val" id="vDrift">없음</span></div>
+        <div class="step"><button data-step="drift:L" aria-label="왼쪽으로">←</button><input type="range" id="rDrift" min="-6" max="6" step="0.5"><button data-step="drift:R" aria-label="오른쪽으로">→</button></div>
+        <div class="hint">드리프트. 파울라인에 도착했을 때 발이 처음보다 옆으로 움직인 만큼</div>
+      </div>
+      <div class="field">
+        <div class="lab"><span>공과 발 사이</span><span class="val"><span id="vOffset">6</span><small>보드</small></span></div>
+        <div class="step"><button data-step="offset:-0.5" aria-label="좁게">−</button><input type="range" id="rOffset" min="2" max="12" step="0.5"><button data-step="offset:0.5" aria-label="넓게">+</button></div>
+        <div class="hint" id="hOffset"></div>
+      </div>
+      <button class="btn ghost" id="saveLine">지금 발·스팟을 내 스트라이크 라인으로 저장</button>
+    </section>
+
+    <section class="card" id="gSpot" data-tab="spot">
+      <h2>노리는 스팟 <span class="tag">타깃</span></h2>
+      <div class="field">
+        <div class="lab"><span>스팟 보드</span><span class="val"><span id="vTarget">12</span><small>보드</small></span></div>
+        <div class="step"><button data-step="target:L" aria-label="왼쪽으로">←</button><input type="range" id="rTarget" min="1" max="39" step="0.5"><button data-step="target:R" aria-label="오른쪽으로">→</button></div>
+        <div class="quick" id="qArrow"></div>
+      </div>
+      <div class="field">
+        <div class="lab"><span>보는 줄</span><span class="val" id="vRow"></span></div>
+        <div class="seg" role="group" aria-label="보는 줄"><button data-row="arrow">화살표 (스팟)</button><button data-row="dot">7ft 도트</button></div>
+        <div class="hint">화살표는 파울라인에서 약 13~16ft, V자로 놓여 있어요. 가운데(20)가 가장 멀어요.</div>
+      </div>
+    </section>
+
+    <section class="card" id="gBall" data-tab="ball">
+      <h2>구질 <span class="tag">휨 1~10</span></h2>
+      <div class="seg" role="group" aria-label="던지는 손"><button data-hand="R">오른손</button><button data-hand="L">왼손</button></div>
+      <div class="hooks" id="hooks"></div>
+      <div class="hookname"><b id="hookName"></b><span id="hookDesc"></span></div>
+      <label class="check"><input type="checkbox" id="preview"> 라인 미리 보기 (던지기 전에도 공 길 보기 · 퀴즈·게임에서는 안 보임)</label>
+      <label class="check"><input type="checkbox" id="cmpAll"> 같은 자리에서 10단계 구질 모두 겹쳐 보기 (미리 보기 켰을 때)</label>
+    </section>
+
+    <section class="card" id="gOil" data-tab="ball">
+      <h2>레인 오일 <span class="tag">오일 정비</span></h2>
+      <label class="check"><input type="checkbox" id="oilShow"> 레인 위에 오일 보기</label>
+      <div class="field">
+        <div class="lab"><span>패턴</span><span class="val" id="vPattern"></span></div>
+        <div class="seg" role="group" aria-label="오일 패턴"><button data-pattern="house">하우스</button><button data-pattern="sport">스포츠</button></div>
+        <div class="hint" id="hPattern"></div>
+      </div>
+      <div class="field">
+        <div class="lab"><span>길이</span><span class="val" id="vOil"></span></div>
+        <div class="seg" role="group" aria-label="오일 길이"><button data-oil="short">짧음 35ft</button><button data-oil="medium">보통 40ft</button><button data-oil="long">김 45ft</button></div>
+        <div class="hint">오일이 짧으면 공이 일찍, 많이 휘어요. 길면 늦게, 덜 휘어요.</div>
+      </div>
+      <div class="field">
+        <div class="lab"><span>레인 상태</span><span class="val" id="vCond"></span></div>
+        <div class="seg" role="group" aria-label="레인 상태"><button data-cond="fresh">막 정비함</button><button data-cond="burned">몇 게임 친 뒤</button></div>
+        <div class="hint" id="hCond"></div>
+      </div>
+    </section>
+
+    <section class="card result" id="gResult" data-tab="none">
+      <h2>결과 <span class="tag" id="rackTag">풀 랙</span></h2>
+      <div class="deckbox"><canvas id="deck" aria-label="핀 확대"></canvas></div>
+      <div class="res-kind" id="resKind">-</div>
+      <div class="res-sub" id="resSub"></div>
+      <div class="pillrow" id="pills"></div>
+      <button class="play" id="play"><svg viewBox="0 0 10 10"><path d="M1 0.5 9.5 5 1 9.5z"/></svg>던지기 (Space)</button>
+    </section>
+
+    <section class="card" id="gNums" data-tab="nums">
+      <h2>공이 지나가는 길</h2>
+      <dl class="readout" id="readout"></dl>
+    </section>
+
+    <section class="card" id="gRack" data-tab="practice">
+      <h2>핀 세우기 <span class="tag">스페어 연습</span></h2>
+      <div class="racks" id="racks"></div>
+    </section>
+
+    <section class="card" id="gHelp" data-tab="practice">
+      <h2>맞히기 도우미</h2>
+      <div class="goal">
+        <button class="pocketbtn" id="goalPocket">포켓<br><span style="font-weight:500;font-size:11px">스트라이크</span></button>
+        <div class="tri" id="tri" aria-label="목표 핀"></div>
+      </div>
+      <div id="suggs" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="rule" id="rule"></div>
+    </section>
+
+    <section class="card" id="gAnswer">
+      <h2>답안지 <span class="tag" id="ansTag"></span></h2>
+      <div class="anshead" id="ansHead"></div>
+      <div id="ansList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <section class="card" id="gQuiz">
+      <h2>퀴즈 <span class="tag">어디에 설까?</span></h2>
+      <div id="quizBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <section class="card" id="gGame">
+      <h2>10프레임 게임 <span class="tag" id="gameTag"></span></h2>
+      <div id="gameBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <section class="card" id="gRecords">
+      <h2>기록 <span class="tag" id="recTag"></span></h2>
+      <div id="recBody" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+
+    <section class="card" id="gTips" data-tab="nums">
+      <h2>보는 법</h2>
+      <ul class="tips">
+        <li><b>보드</b>는 공 던지는 손 쪽 거터부터 1, 2, 3… 레인 폭 105.4cm에 39개, 한 개가 약 2.7cm예요.</li>
+        <li><b>스팟(화살표)</b>은 5보드마다 7개. <b>7ft 도트</b>는 같은 줄에서 파울라인 쪽에 있어요.</li>
+        <li><b>어프로치 도트</b>는 파울라인 뒤 12ft·15ft. 서는 자리를 맞출 때 봐요.</li>
+        <li><b>포켓</b>은 오른손 1–3번 핀 사이, 왼손 1–2번 핀 사이. 공 가운데가 17.5보드쯤을 지나면 좋아요.</li>
+        <li><b>브레이크포인트</b>는 공이 가장 바깥까지 갔다가 핀 쪽으로 꺾이는 곳이에요.</li>
+        <li><b>그림은 위가 핀, 아래가 서는 곳</b>이에요. 오른쪽 칸은 맨 아래 ① 어프로치에서 시작해서 위로 올리면 ② 스팟 → ③ 핀이에요. ‘전체’를 누르면 그 자리로 가요.</li>
+        <li><b>① 어프로치 · ② 스팟 · ③ 핀 버튼</b>을 누르면 그 칸으로 가고, 왼쪽 메뉴의 같은 설정(발 위치 · 스팟 · 핀 세우기)도 함께 열려요.</li>
+        <li>맨 위 버튼으로 <b>직접 해보기 · 답안지 · 퀴즈 · 게임 · 기록</b>을 바꿔요. 선수 이름을 누르면 다른 선수로 바꿀 수 있고, 기록은 선수별로 이 기기에만 저장돼요.</li>
+        <li><b>라인과 결과는 던진 뒤에</b> 나와요. 발이나 스팟을 바꾸면 다시 가려지고, 지난 라인은 흐린 점선으로 남아요. [구질]의 ‘라인 미리 보기’를 켜면 던지기 전에도 보여요 (퀴즈·게임에서는 안 보임).</li>
+        <li class="deskonly">칸을 누르면 바로 바뀌어요: 어프로치는 발 위치, 스팟 칸은 조준점, 핀 칸은 목표 핀. 키보드 ←→ 발, Shift+←→ 스팟, Space 던지기.</li>
+        <li class="mobonly">칸을 누르면 바로 바뀌어요: 어프로치는 발 위치, 스팟 칸은 조준점, 핀 칸은 목표 핀.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<div class="picker" id="picker" hidden>
+  <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <h2 id="pkTitle">누가 칠까요?</h2>
+    <div id="pkBody" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+// ===================== lane geometry (inches) =====================
+const FT = 12;
+const LANE_W = 41.5, BW = LANE_W / 39, GUT = 9.25;
+const HEAD_Y = 60 * FT, ROW = 12 * Math.sqrt(3) / 2;
+const DECK_END = HEAD_Y + 34.1875, PIT_END = DECK_END + 36;
+const PIN_R = 4.766 / 2, BALL_R = 8.5 / 2, PIN_FALL_R = 2.9;
+const XC = LANE_W / 2;
+const APPROACH = 17 * FT;
+const VIEW_TOP = PIT_END + 4, VIEW_BOT = -18.5 * FT;
+const FULL_LEN = VIEW_TOP - VIEW_BOT, FULL_CY = (VIEW_TOP + VIEW_BOT) / 2;
+const TOTAL_W = LANE_W + 2 * GUT + 7;
+const PIN_OFF = { 1: [0, 0], 2: [6, 1], 3: [-6, 1], 4: [12, 2], 5: [0, 2], 6: [-12, 2], 7: [18, 3], 8: [6, 3], 9: [-6, 3], 10: [-18, 3] };
+const BALL_V = 280;
+const ARROW_BOARDS = [5, 10, 15, 20, 25, 30, 35];
+const GUIDE_DOTS = [3, 5, 8, 11, 14, 26, 29, 32, 35, 37];
+const APP_DOTS = [3, 5, 8, 11, 14, 20, 26, 29, 32, 35, 37];
+const MAPLE = '#ecd09e', PINE = '#e2b77e', DECKC = '#efd7ab';
+
+const bx = b => (b - 0.5) * BW;
+const xb = x => x / BW + 0.5;
+const arrowY = b => (12 + Math.max(0, Math.min(b, 40 - b)) / 5) * FT;
+const pinXY = (n, hand) => { const [dx, row] = PIN_OFF[n]; return { x: XC + (hand === 'L' ? -dx : dx), y: HEAD_Y + row * ROW }; };
+
+// ===================== ball model =====================
+const HOOK_H = [0, 3, 6, 9, 12, 15, 19, 23, 27, 32];
+const HOOK_NAMES = ['스트레이트', '세미 스트레이트', '스트로커 (약)', '스트로커', '스트로커 (강)', '트위너', '트위너 (강)', '크랭커 (약)', '크랭커', '크랭커 (강)'];
+const OIL_FT = { short: 35, medium: 40, long: 45 };
+// house pattern: heavy oil on boards 10-30, light outside (more friction = more hook out there)
+const houseD = b => b <= 5 || b >= 35 ? 0.45 : b < 10 ? 0.45 + 0.55 * (b - 5) / 5 : b > 30 ? 0.45 + 0.55 * (35 - b) / 5 : 1;
+// "burned" lane: the usual track (boards 6-16, front part) has lost oil
+const trackW = b => clamp(1 - Math.max(0, 6 - b, b - 16) / 3, 0, 1);
+// hook parameters for one line: ball level + oil length, then pattern/condition where the ball actually travels
+function hpFor(st, level, x0, xT, yT) {
+  const k = st.oil === 'short' ? 1.15 : st.oil === 'long' ? 0.85 : 1;
+  const sh = st.oil === 'short' ? -4 : st.oil === 'long' ? 4 : 0;
+  const hp = { H: HOOK_H[level - 1] * BW * k, Y0: (38 - level + sh) * FT, p: 2 };
+  if (hp.H === 0) return hp;
+  const s = (xT - x0) / yT, bAt = y => xb(x0 + s * y);
+  if (st.pattern === 'house') { const d = houseD(bAt(hp.Y0)); hp.H *= 1 + 0.6 * (1 - d); hp.Y0 -= (1 - d) * 4 * FT; }
+  if (st.cond === 'burned') { const w = trackW(bAt(20 * FT)); hp.Y0 -= 3 * FT * w; hp.H *= 1 + 0.1 * w; }
+  return hp;
+}
+function makePath(x0, xT, yT, hp) {
+  const s = (xT - x0) / yT, L = HEAD_Y - hp.Y0, on = hp.H > 0;
+  const u = y => (y - hp.Y0) / L;
+  return {
+    s, hp,
+    x: y => x0 + s * y + (on && y > hp.Y0 ? hp.H * Math.pow(u(y), hp.p) : 0),
+    dx: y => s + (on && y > hp.Y0 ? hp.H * hp.p * Math.pow(u(y), hp.p - 1) / L : 0),
+    hook: y => (on && y > hp.Y0 ? hp.H * Math.pow(u(y), hp.p) : 0)
+  };
+}
+
+// ===================== pin deck physics =====================
+function simulateDeck(start, pinsUp, hand) {
+  const dt = 1 / 4000, rec = 1 / 120, T = 1.7;
+  const ball = { x: start.x, y: start.y, vx: start.vx, vy: start.vy, r: BALL_R, m: 15, ball: true, gutter: false, gone: false };
+  const pins = pinsUp.map(n => { const p = pinXY(n, hand); return { n, x: p.x, y: p.y, x0: p.x, y0: p.y, vx: 0, vy: 0, r: PIN_R, m: 3.8, down: false, downT: 0, gone: false, ang: 0 }; });
+  const bodies = [ball, ...pins], frames = [];
+  const wallL = -GUT - 1.5, wallR = LANE_W + GUT + 1.5;
+  let t = 0, next = 0;
+  while (t < T) {
+    if (!ball.gutter && !ball.gone) ball.vx += start.drive * dt;
+    for (const b of bodies) {
+      if (b.gone) continue;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (!b.ball) {
+        const sp = Math.hypot(b.vx, b.vy);
+        if (sp > 0) { const f = Math.max(0, sp - (120 + 1.5 * sp) * dt) / sp; b.vx *= f; b.vy *= f; }
+        if (!b.down && (sp > 14 || Math.hypot(b.x - b.x0, b.y - b.y0) > 0.7)) { b.down = true; b.downT = t; b.ang = Math.atan2(b.vy, b.vx); }
+        if (b.down) { b.r = PIN_R + (PIN_FALL_R - PIN_R) * Math.min(1, (t - b.downT) / 0.05); if (sp > 5) b.ang = Math.atan2(b.vy, b.vx); }
+        if (b.y > DECK_END + 4 || b.y < HEAD_Y - 80) b.gone = true;
+      }
+      if (b.x < wallL + b.r && b.vx < 0) { b.vx = -b.vx * 0.5; b.x = wallL + b.r; }
+      if (b.x > wallR - b.r && b.vx > 0) { b.vx = -b.vx * 0.5; b.x = wallR - b.r; }
+    }
+    if (!ball.gutter && (ball.x < 0 || ball.x > LANE_W) && ball.y < DECK_END) { ball.gutter = true; ball.vx = 0; ball.x = ball.x < 0 ? -GUT / 2 : LANE_W + GUT / 2; }
+    if (ball.y > PIT_END) ball.gone = true;
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i]; if (a.gone || a.gutter) continue;
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j]; if (b.gone) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny, im = 1 / a.m + 1 / b.m;
+        if (rv < 0) {
+          const J = -(1 + ((a.ball || b.ball) ? 0.62 : 0.45)) * rv / im;
+          a.vx -= J * nx / a.m; a.vy -= J * ny / a.m; b.vx += J * nx / b.m; b.vy += J * ny / b.m;
+        }
+        const pen = rr - d;
+        a.x -= nx * pen / a.m / im; a.y -= ny * pen / a.m / im; b.x += nx * pen / b.m / im; b.y += ny * pen / b.m / im;
+      }
+    }
+    if (t >= next) {
+      frames.push({ ball: { x: ball.x, y: ball.y, gone: ball.gone }, pins: pins.map(p => ({ n: p.n, x: p.x, y: p.y, down: p.down, gone: p.gone, ang: p.ang })) });
+      next += rec;
+    }
+    t += dt;
+  }
+  return { frames, standing: pins.filter(p => !p.down && !p.gone).map(p => p.n).sort((a, b) => a - b) };
+}
+
+// ===================== racks & leaves =====================
+const RACKS = [
+  { id: 'full', name: '풀 랙', pins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  { id: '10', name: '10', pins: [10] }, { id: '7', name: '7', pins: [7] },
+  { id: '6', name: '6', pins: [6] }, { id: '4', name: '4', pins: [4] }, { id: '3', name: '3', pins: [3] }, { id: '2', name: '2', pins: [2] },
+  { id: '6-10', name: '6-10', pins: [6, 10] }, { id: '4-7', name: '4-7', pins: [4, 7] },
+  { id: '3-10', name: '3-10', pins: [3, 10] }, { id: '2-7', name: '2-7', pins: [2, 7] },
+  { id: '5', name: '5', pins: [5] }, { id: '2-8', name: '2-8', pins: [2, 8] }, { id: '3-9', name: '3-9', pins: [3, 9] },
+  { id: '3-6-10', name: '3-6-10', pins: [3, 6, 10] }, { id: '2-4-7', name: '2-4-7', pins: [2, 4, 7] },
+  { id: '2-4-5-8', name: '2-4-5-8', pins: [2, 4, 5, 8] }, { id: '3-5-6-9', name: '3-5-6-9', pins: [3, 5, 6, 9] },
+  { id: '1-2-4-10', name: '1-2-4-10', pins: [1, 2, 4, 10] }
+];
+const LEAVE_NAMES = {
+  '7-10': '7-10 스플릿', '4-6-7-10': '빅 포 스플릿', '4-6': '4-6 스플릿', '7-9': '7-9 스플릿', '8-10': '8-10 스플릿',
+  '4-7-10': '4-7-10 스플릿', '6-7-10': '6-7-10 스플릿', '3-10': '3-10 베이비 스플릿', '2-7': '2-7 베이비 스플릿',
+  '5-7': '5-7 스플릿', '5-10': '5-10 스플릿', '4-9': '4-9 스플릿', '6-7': '6-7 스플릿', '2-4-5-8': '버킷', '3-5-6-9': '버킷'
+};
+function isSplit(st) {
+  if (st.includes(1) || st.length < 2) return false;
+  const P = n => ({ x: PIN_OFF[n][0], r: PIN_OFF[n][1] });
+  const near = (a, b) => { const A = P(a), B = P(b); return Math.hypot(A.x - B.x, (A.r - B.r) * ROW) < 12.5; };
+  const seen = new Set([st[0]]), q = [st[0]];
+  while (q.length) { const a = q.pop(); for (const b of st) if (!seen.has(b) && near(a, b)) { seen.add(b); q.push(b); } }
+  if (seen.size < st.length) return true;
+  for (const a of st) for (const b of st) {
+    const A = P(a), B = P(b);
+    if (a < b && A.r === B.r && Math.abs(A.x - B.x) === 12 && A.r > 0) {
+      const ahead = Object.keys(PIN_OFF).map(Number).find(n => P(n).r === A.r - 1 && P(n).x === (A.x + B.x) / 2);
+      if (ahead && !st.includes(ahead)) return true;
+    }
+  }
+  return false;
+}
+
+// ===================== state =====================
+const DEF = { hand: 'R', level: 5, oil: 'medium', stance: 20, stanceFt: 15, drift: 0, offset: 6, target: 12, row: 'arrow', rack: 'full', goal: 'pocket', cmp: false, pattern: 'house', cond: 'fresh', oilShow: true, preview: false };
+let S = Object.assign({}, DEF);
+let MODE = null, MODE_LOCK = false, TAB = 'stance', APPMODE = 'free', CUR = null;
+try {
+  const sv = JSON.parse(localStorage.getItem('jw-bowl-v1') || 'null');
+  if (sv && sv.S) S = Object.assign({}, DEF, sv.S);
+  if (sv && sv.mode) { MODE = sv.mode; MODE_LOCK = true; }
+  if (sv && sv.tab) TAB = sv.tab;
+  if (sv && sv.am) APPMODE = sv.am;
+  if (sv && sv.cur) CUR = sv.cur;
+} catch (e) { }
+const save = () => { try { localStorage.setItem('jw-bowl-v1', JSON.stringify({ S, mode: MODE_LOCK ? MODE : null, tab: TAB, am: APPMODE, cur: CUR })); } catch (e) { } };
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r2 = v => Math.round(v * 2) / 2;
+const fb = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+const plusSide = () => S.hand === 'R' ? '왼쪽' : '오른쪽';
+const minusSide = () => S.hand === 'R' ? '오른쪽' : '왼쪽';
+const sideWord = d => d > 0 ? plusSide() : minusSide();
+const footName = () => S.hand === 'R' ? '왼발' : '오른발';
+const rackOf = id => {
+  if (typeof id === 'string' && id.startsWith('c:')) return { id, name: id.slice(2), pins: id.slice(2).split('-').map(Number) };
+  return RACKS.find(r => r.id === id) || RACKS[0];
+};
+const ALL_PINS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+function rackIdFor(pins) {
+  if (pins.length === 10) return 'full';
+  const k = pins.slice().sort((a, b) => a - b).join('-');
+  return RACKS.some(r => r.id === k) ? k : 'c:' + k;
+}
+
+// ===================== compute =====================
+function lineFor(st, level) {
+  const slide = st.stance + st.drift, lay = slide - st.offset;
+  const yT = st.row === 'arrow' ? arrowY(st.target) : 7 * FT;
+  const hp = hpFor(st, level || st.level, bx(lay), bx(st.target), yT);
+  const p = makePath(bx(lay), bx(st.target), yT, hp);
+  let gutterY = null;
+  for (let y = 0; y <= HEAD_Y - 24; y += 2) { const x = p.x(y); if (x < 0 || x > LANE_W) { gutterY = y; break; } }
+  let bp = null;
+  if (hp.H > 0 && p.s < 0) {
+    const L = HEAD_Y - hp.Y0, y = hp.Y0 + L * Math.pow(-p.s * L / (hp.H * hp.p), 1 / (hp.p - 1));
+    if (y < HEAD_Y) bp = { y, x: p.x(y) };
+  }
+  return { hp, slide, lay, yT, p, gutterY, bp, entryB: xb(p.x(HEAD_Y)), angle: Math.atan(p.dx(HEAD_Y)) * 180 / Math.PI };
+}
+function runSim(st, M) {
+  const pins = rackOf(st.rack).pins.slice();
+  if (M.gutterY !== null) return { frames: [], standing: pins, gutter: true, initial: pins };
+  const y = HEAD_Y - 24, th = Math.atan(M.p.dx(y));
+  const hookAng = M.hp.H > 0 ? Math.atan(M.hp.H * M.hp.p / (HEAD_Y - M.hp.Y0)) * 180 / Math.PI : 0;
+  const r = simulateDeck({ x: M.p.x(y), y, vx: BALL_V * Math.sin(th), vy: BALL_V * Math.cos(th), drive: 35 * hookAng }, pins, st.hand);
+  r.initial = pins; r.gutter = false;
+  return r;
+}
+function zoneOf(M) {
+  if (M.gutterY !== null) return { id: 'gutter', name: '거터', cls: 'bad' };
+  const e = M.entryB;
+  if (e < 13) return { id: 'miss-light', name: '헤드핀 못 맞힘 (너무 라이트)', cls: 'bad' };
+  if (e < 16.5) return { id: 'light', name: '라이트 (얇게)', cls: 'warn' };
+  if (e <= 18.5) return { id: 'pocket', name: '포켓', cls: 'good' };
+  if (e <= 21) return { id: 'high', name: '하이 (두껍게)', cls: 'warn' };
+  if (e <= 24) return { id: 'brooklyn', name: '브루클린 (반대 포켓)', cls: 'warn' };
+  return { id: 'miss-far', name: '반대쪽으로 빗나감', cls: 'bad' };
+}
+function describe(sim, rack) {
+  const st = sim.standing, full = rack.id === 'full';
+  if (sim.gutter) return { kind: '거터', cls: 'gutter', sub: '공이 레인 밖으로 떨어졌어요' };
+  if (!st.length) return full ? { kind: '스트라이크!', cls: 'strike', sub: '10개 모두 쓰러졌어요' } : { kind: '스페어 처리!', cls: 'spare', sub: rack.pins.length === 1 ? rack.name + '번 핀을 쓰러뜨렸어요' : rack.name + ' 모두 쓰러뜨렸어요' };
+  const key = st.join('-');
+  const down = rack.pins.length - st.length;
+  if (full) {
+    const split = isSplit(st);
+    const nm = LEAVE_NAMES[key] || (st.length === 1 ? st[0] + '번 핀' : key) + (split && !LEAVE_NAMES[key] ? ' 스플릿' : '');
+    return { kind: down + '개', cls: '', sub: '남은 핀 ' + nm, split };
+  }
+  return { kind: down ? down + '개 쓰러짐' : '못 맞힘', cls: '', sub: '남은 핀 ' + key };
+}
+
+// helper: solve stance / target so the ball passes (X,Y)
+function solveFor(X, Y, st = S) {
+  // feet move, spot fixed (hook depends on where the ball travels -> iterate)
+  const yT = st.row === 'arrow' ? arrowY(st.target) : 7 * FT;
+  let lay = st.stance + st.drift - st.offset;
+  for (let i = 0; i < 6; i++) {
+    const hk = makePath(0, 0, yT, hpFor(st, st.level, bx(lay), bx(st.target), yT)).hook(Y);
+    lay = xb((X - bx(st.target) * Y / yT - hk) / (1 - Y / yT));
+  }
+  const stance = r2(lay + st.offset - st.drift);
+  // spot moves, feet fixed (arrow distance depends on the board -> iterate)
+  const lx0 = bx(st.stance + st.drift - st.offset);
+  let tb = st.target;
+  for (let i = 0; i < 8; i++) {
+    const yy = st.row === 'arrow' ? arrowY(tb) : 7 * FT;
+    const h2 = makePath(0, 0, yy, hpFor(st, st.level, lx0, bx(tb), yy)).hook(Y);
+    tb = xb(lx0 + (X - lx0 - h2) * yy / Y);
+  }
+  return { stance, target: r2(tb) };
+}
+function goalPoint() {
+  if (S.goal === 'pocket' || !rackOf(S.rack).pins.includes(S.goal)) {
+    if (S.goal !== 'pocket') S.goal = 'pocket';
+    return { X: bx(17.5), Y: HEAD_Y };
+  }
+  const p = pinXY(S.goal, S.hand); return { X: p.x, Y: p.y };
+}
+
+let M = null, SIM = null, CMP = null;
+function recompute() {
+  M = lineFor(S);
+  SIM = runSim(S, M);
+  CMP = S.cmp ? Array.from({ length: 10 }, (_, i) => lineFor(S, i + 1)) : null;
+}
+
+// ===================== canvas helpers =====================
+// Views look down the lane from behind the bowler: pins at the top, approach at the bottom.
+const DPR0 = window.devicePixelRatio || 1;
+function fit(c, cssH, cap) {
+  const dpr = Math.min(cap || 2, DPR0);
+  const r = c.getBoundingClientRect();
+  const W = Math.max(10, Math.round(r.width));
+  const H = cssH ? Math.max(10, Math.round(cssH)) : Math.max(10, Math.round(r.height));
+  if (cssH && c.style.height !== H + 'px') c.style.height = H + 'px';
+  const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  let resized = false;
+  if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; resized = true; }
+  return { W, H, dpr, resized };
+}
+function mkCam(W, H, dpr, cy, len, sx, cxp) {
+  const g = S.hand === 'R' ? -1 : 1, sy = H / len;
+  return {
+    W, H, dpr, sx, sy, cy, g, cxp,
+    X: x => cxp + g * (x - XC) * sx, Y: y => H / 2 - (y - cy) * sy,
+    iX: px => XC + (px - cxp) / (g * sx), iY: py => cy - (py - H / 2) / sy
+  };
+}
+function world(ctx, c) { const d = c.dpr; ctx.setTransform(d * c.g * c.sx, 0, 0, -d * c.sy, d * (c.cxp - c.g * c.sx * XC), d * (c.H / 2 + c.cy * c.sy)); }
+function screen(ctx, c) { ctx.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); }
+
+const OIL_C = '18,165,235';
+const TONE = Array.from({ length: 70 }, (_, i) => { const s = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); });
+
+function drawSurface(ctx, c, lite) {
+  const L = -GUT - 3.5, R = LANE_W + GUT + 3.5;
+  world(ctx, c);
+  // approach
+  ctx.fillStyle = MAPLE; ctx.fillRect(L, -APPROACH - 40, R - L, APPROACH + 40);
+  // lane caps + gutters
+  ctx.fillStyle = '#5a4a3c'; ctx.fillRect(L, 0, 3.5, DECK_END); ctx.fillRect(LANE_W + GUT, 0, 3.5, DECK_END);
+  for (const gx of [-GUT, LANE_W]) {
+    const gr = ctx.createLinearGradient(gx, 0, gx + GUT, 0);
+    gr.addColorStop(0, '#7c838c'); gr.addColorStop(.5, '#a9afb7'); gr.addColorStop(1, '#7c838c');
+    ctx.fillStyle = gr; ctx.fillRect(gx, 0, GUT, DECK_END);
+  }
+  // lane wood
+  ctx.fillStyle = MAPLE; ctx.fillRect(0, 0, LANE_W, 16 * FT);
+  ctx.fillStyle = PINE; ctx.fillRect(0, 16 * FT, LANE_W, HEAD_Y - 36 - 16 * FT);
+  ctx.fillStyle = DECKC; ctx.fillRect(0, HEAD_Y - 36, LANE_W, DECK_END - HEAD_Y + 36);
+  // pit + kickbacks
+  ctx.fillStyle = '#0c0d10'; ctx.fillRect(L - 4, DECK_END, R - L + 8, PIT_END - DECK_END + 40);
+  ctx.fillStyle = '#3d2c20'; ctx.fillRect(L - 4, HEAD_Y - 40, 4.5, PIT_END - HEAD_Y + 80); ctx.fillRect(R - 0.5, HEAD_Y - 40, 4.5, PIT_END - HEAD_Y + 80);
+  // board tone
+  if (!lite && c.sx * BW >= 2.2) {
+    for (let k = -9; k < 49; k++) {
+      const t = TONE[k + 10]; ctx.fillStyle = `rgba(110,60,15,${0.02 + t * 0.06})`;
+      ctx.fillRect(k * BW, -APPROACH - 40, BW, APPROACH + 40);
+      if (k >= 0 && k < 39) ctx.fillRect(k * BW, 0, BW, DECK_END);
+    }
+  }
+  // oil (house: heavy middle / sport: even; burned: dry track up front + carry-down past the end)
+  const oil = OIL_FT[S.oil] * FT;
+  if (S.oilShow) {
+    const og = ctx.createLinearGradient(0, 0, 0, oil);
+    og.addColorStop(0, `rgba(${OIL_C},1)`); og.addColorStop(0.82, `rgba(${OIL_C},1)`); og.addColorStop(1, `rgba(${OIL_C},0)`);
+    ctx.fillStyle = og;
+    for (let k = 0; k < 39; k++) {
+      const b = k + 1, d = S.pattern === 'house' ? houseD(b) : (b < 2 || b > 38 ? 0.7 : 1);
+      const burn = S.cond === 'burned' ? 1 - 0.6 * trackW(b) : 1;
+      ctx.globalAlpha = 0.4 * d * burn; ctx.fillRect(k * BW, 0, BW, Math.min(oil, 30 * FT));
+      if (oil > 30 * FT) { ctx.globalAlpha = 0.4 * d; ctx.fillRect(k * BW, 30 * FT, BW, oil - 30 * FT); }
+    }
+    if (S.cond === 'burned') {
+      const cg = ctx.createLinearGradient(0, oil, 0, oil + 8 * FT);
+      cg.addColorStop(0, `rgba(${OIL_C},0.28)`); cg.addColorStop(1, `rgba(${OIL_C},0)`);
+      ctx.globalAlpha = 1; ctx.fillStyle = cg; ctx.fillRect(8 * BW, oil, 23 * BW, 8 * FT);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // foul line
+  ctx.fillStyle = '#1a1714'; ctx.fillRect(-GUT - 3.5, -0.5, LANE_W + 2 * GUT + 7, 1);
+  // approach dots (12ft, 15ft) and foul-line dots
+  ctx.fillStyle = '#231c16';
+  for (const yy of [-12 * FT, -15 * FT, -4]) for (const b of APP_DOTS) { ctx.beginPath(); ctx.arc(bx(b), yy, yy === -4 ? 0.45 : 0.6, 0, 7); ctx.fill(); }
+  // lane guide dots 7ft
+  for (const b of GUIDE_DOTS) { ctx.beginPath(); ctx.arc(bx(b), 7 * FT, 0.5, 0, 7); ctx.fill(); }
+  // arrows (V shape, tip toward the pins)
+  ctx.fillStyle = '#2b1f17';
+  for (const b of ARROW_BOARDS) { const x = bx(b), y = arrowY(b); ctx.beginPath(); ctx.moveTo(x - 0.62, y - 6); ctx.lineTo(x + 0.62, y - 6); ctx.lineTo(x, y); ctx.closePath(); ctx.fill(); }
+  // range finders
+  ctx.fillStyle = 'rgba(60,40,25,0.45)';
+  for (const b of [10, 30]) for (const [a, z] of [[34, 37], [40, 43]]) ctx.fillRect(bx(b) - BW * 0.35, a * FT, BW * 0.7, (z - a) * FT);
+  screen(ctx, c);
+  // oil edges: where the oil ends, and (house) the heavy middle zone
+  if (S.oilShow) {
+    const yO = c.Y(oil);
+    ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${OIL_C},0.95)`;
+    ctx.beginPath(); ctx.moveTo(c.X(0), yO); ctx.lineTo(c.X(LANE_W), yO); ctx.stroke();
+    if (S.pattern === 'house') {
+      ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.strokeStyle = `rgba(${OIL_C},0.7)`;
+      ctx.beginPath();
+      for (const b of [9.5, 30.5]) { ctx.moveTo(c.X(b * BW), c.Y(0)); ctx.lineTo(c.X(b * BW), c.Y(oil * 0.9)); }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  // board lines
+  if (!lite && c.sx * BW >= 3) {
+    ctx.strokeStyle = 'rgba(95,55,20,0.28)'; ctx.lineWidth = 1; ctx.beginPath();
+    const yEnd = c.Y(DECK_END), yF = c.Y(0), yA = c.Y(-APPROACH - 40);
+    for (let k = -9; k <= 48; k++) {
+      const px = Math.round(c.X(k * BW)) + 0.5;
+      if (px < -2 || px > c.W + 2) continue;
+      ctx.moveTo(px, yA); ctx.lineTo(px, yF);
+      if (k >= 1 && k <= 38) { ctx.moveTo(px, yF); ctx.lineTo(px, yEnd); }
+    }
+    ctx.stroke();
+  }
+}
+
+function drawPin(ctx, x, y) {
+  const g = ctx.createRadialGradient(x - 0.6, y - 0.6, 0.3, x, y, PIN_R);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d9dde3');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, PIN_R, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.arc(x, y, 1.75, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f6f7f9'; ctx.beginPath(); ctx.arc(x, y, 1.15, 0, 7); ctx.fill();
+}
+function drawFallenPin(ctx, x, y, ang) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.fillStyle = '#eceff3';
+  ctx.beginPath(); ctx.ellipse(-2.2, 0, 5.4, PIN_R, 0, 0, 7); ctx.fill();
+  ctx.fillRect(2, -0.9, 3, 1.8);
+  ctx.beginPath(); ctx.ellipse(5.6, 0, 1.9, 1.3, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c8102e'; ctx.fillRect(2.4, -1.0, 0.6, 2.0); ctx.fillRect(3.6, -1.0, 0.6, 2.0);
+  ctx.restore();
+}
+function drawBall(ctx, x, y, rot) {
+  const g = ctx.createRadialGradient(x - 1.3, y - 1.3, 0.5, x, y, BALL_R);
+  g.addColorStop(0, '#5b86ee'); g.addColorStop(0.6, '#2447a8'); g.addColorStop(1, '#101f4d');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, BALL_R, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(5,10,25,0.85)';
+  const cy = Math.sin(rot) * 2.2, vis = Math.cos(rot) > -0.2;
+  if (vis) for (const [hx, hy, r] of [[-0.8, 0.9, 0.42], [0.8, 0.9, 0.42], [0, -1.6, 0.5]]) { ctx.beginPath(); ctx.arc(x + hx, y + hy + cy, r, 0, 7); ctx.fill(); }
+}
+function drawShoe(ctx, x, y, fill, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, 1.9, 5.4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(x, y + 3.6, 1.2, 1.2, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+// path polyline in screen coords
+function pathPoints(c, Mx, yEnd) {
+  const pts = [], end = Mx.gutterY !== null ? Mx.gutterY : yEnd;
+  const step = Math.max(2, 3 / c.sy);
+  for (let y = 0; y <= end; y += step) pts.push([c.X(Mx.p.x(y)), c.Y(y)]);
+  pts.push([c.X(Mx.p.x(end)), c.Y(end)]);
+  if (Mx.gutterY !== null) { const side = Mx.p.x(end) < 0 ? -GUT / 2 : LANE_W + GUT / 2; pts.push([c.X(side), c.Y(end + 30)], [c.X(side), c.Y(PIT_END)]); }
+  return pts;
+}
+function strokePts(ctx, pts, color, w, dash) {
+  ctx.setLineDash(dash || []); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+}
+function label(ctx, text, x, y, opt = {}) {
+  ctx.font = `${opt.bold ? 700 : 600} ${opt.size || 11}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;
+  const w = ctx.measureText(text).width, h = (opt.size || 11) + 6;
+  let lx = opt.align === 'right' ? x - w - 8 : opt.align === 'center' ? x - w / 2 - 4 : x;
+  lx = clamp(lx, 2, LABEL_W - w - 10);
+  ctx.fillStyle = opt.bg || 'rgba(15,18,24,0.82)';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, y - h / 2, w + 8, h, 4) : ctx.rect(lx, y - h / 2, w + 8, h); ctx.fill();
+  ctx.fillStyle = opt.color || '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, lx + 4, y + 0.5);
+}
+
+// ball/pins state for drawing: animating, thrown (result known) or set-up (pins standing)
+let THROWN = false, LABEL_W = 300, GHOST = null; // GHOST: line of the last throw, kept faint after a change
+// line before the throw only with the preview switch, never in a running quiz/game
+const peek = () => S.preview && !(APPMODE === 'quiz' && quizActive()) && !(APPMODE === 'game' && gameActive());
+const shown = () => THROWN || peek();
+function sceneState() {
+  if (anim) return anim.state;
+  const last = THROWN && SIM.frames.length ? SIM.frames[SIM.frames.length - 1] : null;
+  return { ball: null, pins: null, final: last, standing: SIM.standing };
+}
+
+function drawScene(ctx, c, o) {
+  LABEL_W = c.W;
+  screen(ctx, c); ctx.fillStyle = '#1b1d22'; ctx.fillRect(0, 0, c.W, c.H);
+  drawSurface(ctx, c, o.lite);
+  const st = sceneState();
+  screen(ctx, c);
+  // board highlight strips
+  if (!o.lite && !o.deck) {
+    const stripe = (b, y1, y2, col) => { const a = c.X(bx(b) - BW / 2), z = c.X(bx(b) + BW / 2); ctx.fillStyle = col; ctx.fillRect(Math.min(a, z), c.Y(y1), Math.abs(z - a), c.Y(y2) - c.Y(y1)); };
+    stripe(S.stance, -APPROACH - 40, 0, 'rgba(200,16,46,0.13)');
+    stripe(S.target, 0, HEAD_Y - 30, 'rgba(200,16,46,0.10)');
+    if (hoverB !== null && c.id === hoverPanel) stripe(hoverB, hoverY < 0 ? -APPROACH - 40 : 0, hoverY < 0 ? 0 : HEAD_Y - 30, 'rgba(31,86,201,0.16)');
+  }
+  // compare lines
+  const SH = shown();
+  if (CMP && peek() && !o.deck) CMP.forEach((m, i) => { const hue = 210 - i * 21; strokePts(ctx, pathPoints(c, m, HEAD_Y), `hsla(${hue},80%,45%,0.55)`, o.lite ? 1 : 1.4); });
+  // last throw's line, faint, to compare with the next one
+  if (GHOST && !o.deck) strokePts(ctx, pathPoints(c, GHOST, HEAD_Y - 24), 'rgba(255,255,255,0.55)', o.lite ? 1 : 1.6, [4, 4]);
+  // launch line (laydown -> target); before the throw only up to the spot so the breakpoint stays hidden
+  if (!o.deck) {
+    const yEnd = SH ? Math.min(M.bp ? M.bp.y : M.hp.Y0, HEAD_Y) : M.yT, lx = bx(M.lay);
+    strokePts(ctx, [[c.X(lx), c.Y(0)], [c.X(lx + M.p.s * yEnd), c.Y(yEnd)]], 'rgba(200,16,46,0.75)', o.lite ? 1 : 1.5, [5, 5]);
+  }
+  // ball path: after the throw (or with preview); while rolling, drawn up to the ball
+  if (SH || anim) {
+    let pts = pathPoints(c, M, THROWN ? HEAD_Y - 24 : HEAD_Y - 4);
+    if (THROWN && M.gutterY === null && SIM.frames.length) {
+      const f = SIM.frames; for (let i = 0; i < f.length; i += 2) { const b = f[i].ball; if (b.gone || b.y > DECK_END) break; pts.push([c.X(b.x), c.Y(b.y)]); }
+    }
+    if (!SH) { const yb = anim.state.ball ? anim.state.ball.y : 0; pts = pts.filter(p => c.iY(p[1]) <= yb); }
+    if (pts.length > 1) {
+      if (!o.lite) strokePts(ctx, pts, 'rgba(255,255,255,0.8)', 5);
+      strokePts(ctx, pts, '#1f56c9', o.lite ? 1.6 : 2.4);
+    }
+  }
+
+  // feet
+  world(ctx, c);
+  const sY = -S.stanceFt * FT, fx = bx(S.stance), fx2 = bx(S.stance - 5.5), slideX = bx(M.slide);
+  if (!o.deck) {
+    drawShoe(ctx, fx2, sY - 3, '#39414d', 0.95);
+    drawShoe(ctx, fx, sY, '#c8102e', 1);
+    drawShoe(ctx, slideX, -8, '#c8102e', 0.38);
+  }
+  // pins
+  const rack = rackOf(S.rack);
+  if (st.pins) {
+    for (const p of st.pins) { if (p.gone) continue; if (p.down) drawFallenPin(ctx, p.x, p.y, p.ang); else drawPin(ctx, p.x, p.y); }
+  } else if (st.final) {
+    for (const n of rack.pins) { const P = pinXY(n, S.hand); ctx.globalAlpha = st.standing.includes(n) ? 1 : 0.28; drawPin(ctx, P.x, P.y); }
+    ctx.globalAlpha = 1;
+  } else {
+    for (const n of rack.pins) { const P = pinXY(n, S.hand); drawPin(ctx, P.x, P.y); }
+  }
+  if (st.ball && !st.ball.gone) drawBall(ctx, st.ball.x, st.ball.y, st.ball.rot || 0);
+  screen(ctx, c);
+  // knocked pins ring (close-up, after the throw)
+  if (!anim && THROWN && !SIM.gutter && o.deck) {
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(40,30,20,0.55)'; ctx.lineWidth = 1;
+    for (const n of rack.pins) if (!SIM.standing.includes(n)) { const P = pinXY(n, S.hand); ctx.beginPath(); ctx.ellipse(c.X(P.x), c.Y(P.y), PIN_R * c.sx, PIN_R * c.sy, 0, 0, 7); ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+  // pin numbers + goal marker
+  if ((o.pinNums || o.deck) && c.sx * PIN_R >= 4 && !anim) {
+    ctx.font = `600 ${Math.max(9, Math.min(12, c.sx * 2.2))}px "IBM Plex Mono",monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const n of rack.pins) {
+      const P = pinXY(n, S.hand), up = !THROWN || SIM.standing.includes(n);
+      ctx.fillStyle = up ? '#16202b' : 'rgba(40,30,20,0.6)';
+      ctx.fillText(String(n), c.X(P.x), c.Y(P.y));
+    }
+    ctx.textAlign = 'left';
+    const gp = goalPoint();
+    ctx.strokeStyle = '#1f56c9'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.arc(c.X(gp.X), c.Y(gp.Y), Math.max(6, BALL_R * c.sx * 0.5), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (o.deck) return;
+  const tX = c.X(bx(S.target)), tY = c.Y(M.yT);
+  if (o.lite) {
+    ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.arc(tX, tY, 2.5, 0, 7); ctx.fill();
+    if (M.bp && SH) { ctx.fillStyle = '#f5a623'; ctx.beginPath(); ctx.arc(c.X(M.bp.x), c.Y(M.bp.y), 2.5, 0, 7); ctx.fill(); }
+    return;
+  }
+  const nar = c.W < 170 || o.mini;
+
+  // markers
+  ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(tX, tY, 8, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.arc(tX, tY, 2.2, 0, 7); ctx.fill();
+  const lx = c.X(bx(M.lay));
+  ctx.fillStyle = '#1f56c9'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx, c.Y(0), 5, 0, 7); ctx.fill(); ctx.stroke();
+  // walk line
+  strokePts(ctx, [[c.X(fx), c.Y(sY + 5)], [c.X(slideX), c.Y(-14)]], 'rgba(30,30,30,0.55)', 1.3, [2, 4]);
+  if (M.bp && SH) {
+    const bxp = c.X(M.bp.x), byp = c.Y(M.bp.y);
+    ctx.fillStyle = '#f5a623'; ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(bxp, byp - 6); ctx.lineTo(bxp + 6, byp); ctx.lineTo(bxp, byp + 6); ctx.lineTo(bxp - 6, byp); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // ruler (left edge)
+  const pxFt = c.sy * FT, stepT = pxFt >= 26 ? 1 : pxFt * 2 >= 26 ? 2 : 5;
+  ctx.font = '600 9.5px "IBM Plex Mono",monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const yLo = Math.min(c.iY(0), c.iY(c.H)), yHi = Math.max(c.iY(0), c.iY(c.H));
+  for (let f = Math.ceil(yLo / FT); f <= Math.floor(yHi / FT); f++) {
+    if (f < -18 || f > 63) continue;
+    const y = c.Y(f * FT), major = f % stepT === 0;
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(0, y - 0.5, major ? 7 : 4, 1);
+    if (major && y > 8 && y < c.H - 8) {
+      const t = Math.abs(f) + 'ft', w = ctx.measureText(t).width;
+      ctx.fillStyle = 'rgba(15,18,24,0.72)'; ctx.fillRect(8, y - 7, w + 6, 14);
+      ctx.fillStyle = '#e6ebf1'; ctx.fillText(t, 11, y + 0.5);
+    }
+  }
+  // board numbers just behind the foul line
+  const bpx = c.sx * BW, every = bpx >= 13 ? 1 : bpx * 5 >= 14 ? 5 : 10;
+  const ny = c.Y(-9);
+  if (ny > 10 && ny < c.H - 10) {
+    ctx.font = `600 ${bpx >= 13 ? 10 : 9.5}px "IBM Plex Mono",monospace`; ctx.textAlign = 'center';
+    for (let b = 1; b <= 39; b++) if (b === 1 || b % every === 0) { ctx.fillStyle = 'rgba(40,25,10,0.8)'; ctx.fillText(String(b), c.X(bx(b)), ny); }
+    ctx.textAlign = 'left';
+  }
+  // text labels (placed on the ball-hand side of each object)
+  const inView = y => y > 14 && y < c.H - 14;
+  const sideR = S.hand === 'R';
+  const lab = (t, x, y, o2) => { if (inView(y)) label(ctx, t, x + (sideR ? 12 : -12), y, Object.assign({ align: sideR ? 'left' : 'right' }, o2)); };
+  const fyp = c.Y(sY);
+  if (inView(fyp)) label(ctx, nar ? `${fb(S.stance)}·${fb(S.stanceFt)}ft` : `${footName()} ${fb(S.stance)} · ${fb(S.stanceFt)}ft`, c.X(fx) + (sideR ? -14 : 14), fyp, { align: sideR ? 'right' : 'left', bg: 'rgba(200,16,46,0.92)' });
+  lab(nar ? fb(S.target) : `스팟 ${fb(S.target)}`, tX, tY, { bg: 'rgba(200,16,46,0.92)' });
+  if (inView(c.Y(0) + 14)) label(ctx, nar ? `공 ${fb(M.lay)}` : `공 놓는 곳 ${fb(M.lay)}`, lx + (sideR ? 10 : -10), c.Y(0) + 14, { align: sideR ? 'left' : 'right', bg: 'rgba(31,86,201,0.92)' });
+  if (M.bp && SH) lab(nar ? `BP ${fb(xb(M.bp.x))}` : `브레이크 ${fb(xb(M.bp.x))} · ${Math.round(M.bp.y / FT)}ft`, c.X(M.bp.x), c.Y(M.bp.y), { bg: 'rgba(160,100,10,0.92)' });
+  const oy = c.Y(OIL_FT[S.oil] * FT);
+  if (S.oilShow && inView(oy)) label(ctx, nar ? `오일 ${OIL_FT[S.oil]}` : `오일 끝 ${OIL_FT[S.oil]}ft`, c.X(LANE_W) + (sideR ? -4 : 4), oy, { align: sideR ? 'right' : 'left', bg: 'rgba(8,120,180,0.92)', size: 10 });
+  if (!SH) { /* entry / gutter labels only after the throw */ }
+  else if (M.gutterY === null) {
+    const ey = c.Y(HEAD_Y - 40);
+    if (inView(ey)) label(ctx, nar ? `${fb(M.entryB)} · ${M.angle.toFixed(1)}°` : `도착 ${fb(M.entryB)}보드 · ${M.angle.toFixed(1)}°`, c.X(M.p.x(HEAD_Y - 40)), ey, { align: 'center', bg: 'rgba(15,18,24,0.85)' });
+  } else {
+    const gy = c.Y(M.gutterY);
+    if (inView(gy)) label(ctx, nar ? '거터!' : `거터! ${Math.round(M.gutterY / FT)}ft`, c.X(M.p.x(M.gutterY)), gy, { align: 'center', bg: 'rgba(200,16,46,0.92)' });
+  }
+  if (inView(c.Y(0))) { ctx.font = '700 10px "IBM Plex Sans KR",sans-serif'; ctx.fillStyle = 'rgba(20,15,10,0.85)'; ctx.textAlign = 'center'; ctx.fillText('파울라인', c.X(sideR ? LANE_W + GUT / 2 : -GUT / 2), c.Y(0) - 8); ctx.textAlign = 'left'; }
+}
+
+// ===================== views =====================
+const cMini = document.getElementById('mini'), miniScroll = document.getElementById('miniscroll');
+const scroller = document.getElementById('scroller');
+// detail column, top to bottom like the lane: pins (53ft to the pit), spot (18.5ft down to the foul line), approach
+const SECS = [
+  { id: 'approach', cv: document.getElementById('cvA'), sec: document.getElementById('secA'), lo: -18.4 * FT, hi: 20 },
+  { id: 'spot', cv: document.getElementById('cvS'), sec: document.getElementById('secS'), lo: 8, hi: 18.5 * FT },
+  { id: 'pins', cv: document.getElementById('cvP'), sec: document.getElementById('secP'), lo: 53 * FT, hi: PIT_END + 4 }
+];
+let hoverB = null, hoverY = 0, hoverPanel = null, miniCam = null;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const miniBase = document.createElement('canvas');
+
+function prepPanel(P) {
+  const W = Math.max(10, Math.round(P.cv.getBoundingClientRect().width));
+  const len = P.hi - P.lo;
+  let sx, H;
+  if (P.id === 'approach') {
+    // whole approach on one screen: from the feet to where the ball is laid down; width drawn at most 2x
+    const head = P.sec.querySelector('h3');
+    H = Math.max(200, scroller.clientHeight - (head ? head.offsetHeight : 30));
+    sx = Math.min(W * 0.92 / TOTAL_W, 2.0 * H / len);
+  } else {
+    sx = clamp(W * 0.92 / TOTAL_W, 2.5, 6.5); // real ratio: px per inch, same both ways
+    H = len * sx;
+  }
+  const f = fit(P.cv, H, 1.5);
+  P.cam = mkCam(f.W, f.H, f.dpr, (P.lo + P.hi) / 2, len, sx, f.W / 2); P.cam.id = P.id;
+  if (f.resized) P.dirty = true;
+}
+function isVisible(P) {
+  const r = P.cv.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+  return sr.height > 0 && r.bottom > sr.top - 40 && r.top < sr.bottom + 40;
+}
+function visibleRanges() {
+  const sr = scroller.getBoundingClientRect(), out = [];
+  for (const P of SECS) {
+    if (!P.cam) continue;
+    const r = P.cv.getBoundingClientRect(), a = Math.max(sr.top, r.top), b = Math.min(sr.bottom, r.bottom);
+    if (b > a) out.push([P.cam.iY(a - r.top), P.cam.iY(b - r.top)]);
+  }
+  return out;
+}
+let miniColW = 0;
+// overview column width: whole lane fits the height and its width is drawn at most 2x
+function sizeMiniCol() {
+  const lw = $('lanewrap'), H = miniScroll.clientHeight;
+  if (!H || !lw.clientWidth) return;
+  const laneW = TOTAL_W * 2.0 * H / FULL_LEN, margin = MODE === 'pc' ? 46 : 6;
+  const w = Math.round(Math.min(lw.clientWidth * 0.45, Math.max(56, laneW + 2 * margin)));
+  if (w !== miniColW) { miniColW = w; lw.style.gridTemplateColumns = `${w}px minmax(0,1fr)`; }
+}
+function drawMini(full) {
+  if (cMini.offsetParent === null) return;
+  const W = Math.max(10, Math.round(cMini.getBoundingClientRect().width));
+  const H = miniScroll.clientHeight;       // whole lane fits the column height (no scrolling)
+  const sx = Math.min(W * 0.92 / TOTAL_W, 2.0 * H / FULL_LEN);
+  const f = fit(cMini, H, 1.5);
+  const c = miniCam = mkCam(f.W, f.H, f.dpr, FULL_CY, FULL_LEN, sx, f.W / 2); c.id = 'mini';
+  if (full || f.resized || miniBase.width !== cMini.width || miniBase.height !== cMini.height) {
+    miniBase.width = cMini.width; miniBase.height = cMini.height;
+    drawScene(miniBase.getContext('2d'), c, { lite: f.W < 150, mini: true });
+  }
+  const ctx = cMini.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(miniBase, 0, 0);
+  screen(ctx, c);
+  // the three detail sections, and the part now on screen (yellow)
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.font = '700 11px "IBM Plex Sans KR",sans-serif'; ctx.textBaseline = 'top';
+  for (const P of SECS) {
+    const t = Math.min(c.Y(P.lo), c.Y(P.hi)), h = Math.abs(c.Y(P.hi) - c.Y(P.lo));
+    ctx.strokeRect(1.5, t, f.W - 3, h);
+    ctx.fillStyle = 'rgba(15,18,24,0.78)'; ctx.fillRect(2, t + 2, 16, 15);
+    ctx.fillStyle = '#fff'; ctx.fillText({ approach: '①', spot: '②', pins: '③' }[P.id], 4, t + 3);
+  }
+  for (const [a, b] of visibleRanges()) {
+    const t = Math.min(c.Y(a), c.Y(b)), h = Math.abs(c.Y(b) - c.Y(a));
+    ctx.fillStyle = 'rgba(255,210,74,0.22)'; ctx.fillRect(1, t, f.W - 2, h);
+    ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 2; ctx.strokeRect(1, t, f.W - 2, h);
+  }
+  const ex = c.sx / c.sy;
+  $('miniCap').textContent = ex < 1.05 ? '실제 비율' : `폭 ${ex.toFixed(1)}배로 그림`;
+}
+function drawDecks() {
+  for (const cv of [document.getElementById('deck'), document.getElementById('deckM')]) {
+    if (cv.offsetParent === null) continue;
+    const f = fit(cv, 0, 2), sx = f.W * 0.92 / (LANE_W + 2 * GUT + 2);
+    drawScene(cv.getContext('2d'), mkCam(f.W, f.H, f.dpr, HEAD_Y + 15, f.H / sx, sx, f.W / 2), { deck: true });
+  }
+}
+function updateJump() {
+  const sr = scroller.getBoundingClientRect(), mid = sr.top + sr.height * 0.5;
+  let cur = null, best = Infinity;
+  for (const P of SECS) {
+    const r = P.sec.getBoundingClientRect();
+    const d = mid < r.top ? r.top - mid : mid > r.bottom ? mid - r.bottom : 0;
+    if (d < best) { best = d; cur = P.id; }
+  }
+  document.querySelectorAll('[data-jump]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jump === cur)));
+}
+// only: list of section ids to repaint (null = all). Off-screen sections are painted when scrolled into view.
+function drawAll(only) {
+  sizeMiniCol();
+  for (const P of SECS) {
+    prepPanel(P);
+    if (only && !only.includes(P.id) && !P.dirty) continue;
+    if (!isVisible(P)) { P.dirty = true; continue; }
+    drawScene(P.cv.getContext('2d'), P.cam, { pinNums: P.id === 'pins' });
+    P.dirty = false;
+  }
+  drawMini(!only || !!anim);
+  const A = SECS[0].cam;
+  if (A) { const ex = A.sx / A.sy; $('detailCap').textContent = `위가 핀 · 스팟·핀 실제 비율 1:1 · 어프로치 ${ex < 1.05 ? '1:1' : '폭 ' + ex.toFixed(1) + '배'}`; }
+  drawDecks(); updateJump();
+}
+let raf = 0, pending = null;
+function draw(ids) {
+  if (!ids) pending = 'all';
+  else if (pending !== 'all') { pending = pending || new Set(); ids.forEach(i => pending.add(i)); }
+  if (!raf) raf = requestAnimationFrame(() => { raf = 0; const p = pending; pending = null; drawAll(p === 'all' ? null : [...(p || [])]); });
+}
+function scrollToY(top, smooth) { scroller.scrollTo({ top: Math.max(0, top), behavior: smooth && !REDUCED ? 'smooth' : 'auto' }); }
+function centerOn(y, smooth) {
+  let P = SECS.find(q => y >= q.lo && y <= q.hi);
+  if (!P) { P = y < SECS[0].lo ? SECS[0] : y < (SECS[1].hi + SECS[2].lo) / 2 ? SECS[1] : SECS[2]; y = clamp(y, P.lo, P.hi); }
+  if (!P.cam) return;
+  const sr = scroller.getBoundingClientRect(), cr = P.cv.getBoundingClientRect();
+  scrollToY(scroller.scrollTop + (cr.top - sr.top) + P.cam.Y(y) - scroller.clientHeight / 2, smooth);
+}
+// show the interesting part of each section: feet, the spot row, the pin deck
+function jumpTo(id, smooth = true) {
+  if (id === 'approach') { const sr = scroller.getBoundingClientRect(), r = SECS[0].sec.getBoundingClientRect(); scrollToY(scroller.scrollTop + r.top - sr.top, smooth); }
+  else if (id === 'spot') centerOn(Math.max(M.yT, 7 * FT) - 2 * FT, smooth);
+  else centerOn(HEAD_Y + 10, smooth);
+}
+// bring the matching settings card into view in the left menu (phone: switch tab)
+const MENU_FOR = {
+  approach: { tab: 'stance', cards: ['gStance'], ctl: 'rStance' },
+  spot: { tab: 'spot', cards: ['gSpot'], ctl: 'rTarget' },
+  pins: { tab: 'practice', cards: ['gRack', 'gHelp'], ctl: null }
+};
+function focusMenu(id) {
+  const m = MENU_FOR[id]; if (!m) return;
+  if (MODE === 'm') { if (APPMODE !== 'free') return; if (TAB !== m.tab) { TAB = m.tab; layout(); save(); } }
+  const first = $(m.cards[0]);
+  if ($('groups').contains(first)) return; // that card is not shown in this mode
+  if (MODE === 'pc') first.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+  for (const id2 of m.cards) { const el = $(id2); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  const ctl = m.ctl ? $(m.ctl) : first.querySelector('button[aria-pressed="true"]') || first.querySelector('button');
+  if (ctl) ctl.focus({ preventScroll: true });
+}
+
+// ===================== animation =====================
+let anim = null;
+function play(opts) {
+  if (!M) return;
+  THROWN = false;
+  anim = { t0: performance.now(), T1: 1.35, slow: 0.5, state: { ball: null, pins: null }, scrolled: false, last: null, noRecord: !!(opts && opts.noRecord) };
+  syncResult(); draw(); tick();
+}
+function finish() { const a = anim; anim = null; THROWN = true; onThrown(a); sync(); draw(); }
+function tick() {
+  if (!anim) return;
+  const t = (performance.now() - anim.t0) / 1000, st = anim.state;
+  const laneEnd = HEAD_Y - 24;
+  if (t < anim.T1) {
+    const y = (t / anim.T1) * laneEnd;
+    let x = M.p.x(y);
+    if (M.gutterY !== null && y > M.gutterY) { const side = M.p.x(M.gutterY) < 0 ? -GUT / 2 : LANE_W + GUT / 2; const k = Math.min(1, (y - M.gutterY) / 30); x = M.p.x(M.gutterY) * (1 - k) + side * k; }
+    st.ball = { x, y, rot: y / BALL_R }; st.pins = null;
+  } else if (SIM.gutter) {
+    const y = laneEnd + (t - anim.T1) * BALL_V * 0.6; const side = M.p.x(M.gutterY) < 0 ? -GUT / 2 : LANE_W + GUT / 2;
+    st.ball = { x: side, y, rot: y / BALL_R, gone: y > PIT_END }; st.pins = null;
+    if (y > PIT_END + 20) { finish(); return; }
+  } else {
+    const i = Math.floor((t - anim.T1) * anim.slow * 120);
+    if (i >= SIM.frames.length) { finish(); return; }
+    const f = SIM.frames[i];
+    st.ball = { x: f.ball.x, y: f.ball.y, rot: f.ball.y / BALL_R, gone: f.ball.gone }; st.pins = f.pins;
+  }
+  // once the ball leaves the spot section, bring the pins into view
+  if (!anim.scrolled && st.ball.y > 18.5 * FT) { anim.scrolled = true; centerOn(HEAD_Y + 10, true); }
+  const ids = new Set();
+  const inP = SECS.find(P => st.ball.y + 12 >= P.lo && st.ball.y - 12 <= P.hi);
+  if (inP) ids.add(inP.id);
+  if (anim.last && (!inP || anim.last !== inP.id)) ids.add(anim.last);
+  anim.last = inP ? inP.id : null;
+  if (t >= anim.T1) ids.add('pins');
+  drawAll([...ids]);
+  requestAnimationFrame(tick);
+}
+
+// ===================== UI: build =====================
+const $ = id => document.getElementById(id);
+function hookSVG(level, hand = S.hand) {
+  const h = HOOK_H[level - 1] / 32, pts = [];
+  for (let i = 0; i <= 20; i++) {
+    const u = i / 20, y = 37 - 32 * u;
+    let x = 11 + 5 * h * u - 13 * h * Math.pow(Math.max(0, (u - 0.42) / 0.58), 2);
+    if (hand === 'L') x = 22 - x;
+    pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  const [ex, ey] = pts[pts.length - 1].split(' ');
+  return `<svg viewBox="0 0 22 40" aria-hidden="true"><path d="M${pts.join(' L')}"/><circle cx="${ex}" cy="${ey}" r="2.6"/></svg>`;
+}
+function buildHooks() {
+  $('hooks').innerHTML = HOOK_NAMES.map((n, i) => `<button data-level="${i + 1}" title="${n}" aria-label="${i + 1}단계 ${n}">${hookSVG(i + 1)}<b>${i + 1}</b></button>`).join('');
+}
+$('qArrow').innerHTML = ARROW_BOARDS.map((b, i) => `<button data-arrow="${b}">${i + 1}번째 (${b})</button>`).join('');
+$('racks').innerHTML = RACKS.map(r => `<button data-rack="${r.id}">${r.name}</button>`).join('');
+{
+  // triangle: back row on top, as the bowler sees it
+  const rows = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
+  let html = '';
+  rows.forEach((r, ri) => { const sp = ri; if (sp) html += `<span style="grid-column:span ${sp}"></span>`; r.forEach(n => html += `<button data-goal="${n}">${n}</button>`); if (sp) html += `<span style="grid-column:span ${sp}"></span>`; });
+  $('tri').innerHTML = html;
+}
+
+// ===================== UI: sync =====================
+function sync(light) {
+  const rack = rackOf(S.rack);
+  document.querySelectorAll('[data-hand]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hand === S.hand)));
+  document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.level === S.level)));
+  document.querySelectorAll('[data-oil]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oil === S.oil)));
+  document.querySelectorAll('[data-pattern]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pattern === S.pattern)));
+  document.querySelectorAll('[data-cond]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cond === S.cond)));
+  $('oilShow').checked = S.oilShow;
+  $('vPattern').textContent = S.pattern === 'house' ? '하우스' : '스포츠';
+  $('hPattern').textContent = S.pattern === 'house'
+    ? '가운데(10~30보드)에 오일이 많고 바깥은 적어요. 바깥으로 간 공이 더 휘어 돌아와 줘서 쉬운 레인이에요.'
+    : '레인 전체에 오일이 고르게 있어요. 빗나간 만큼 그대로 빗나가서 어려운 레인이에요.';
+  $('vCond').textContent = S.cond === 'fresh' ? '막 정비함' : '몇 게임 친 뒤';
+  $('hCond').textContent = S.cond === 'fresh'
+    ? '정비 직후라 오일이 칠한 그대로예요.'
+    : `공이 많이 지나간 길(6~16보드 앞쪽)이 말라서 그 길로 가는 공은 더 일찍, 더 많이 휘어요. 이럴 땐 발과 스팟을 ${plusSide()}으로 옮겨 봐요.`;
+  document.querySelectorAll('[data-row]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.row === S.row)));
+  document.querySelectorAll('[data-rack]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rack === S.rack)));
+  document.querySelectorAll('[data-arrow]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.arrow === S.target)));
+  document.querySelectorAll('[data-ft]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.ft === S.stanceFt)));
+  document.querySelectorAll('[data-goal]').forEach(b => { const n = +b.dataset.goal; b.disabled = !rack.pins.includes(n); b.setAttribute('aria-pressed', String(S.goal === n)); });
+  $('goalPocket').setAttribute('aria-pressed', String(S.goal === 'pocket'));
+  $('goalPocket').disabled = rack.id !== 'full';
+  $('rStance').value = S.stance; $('rFt').value = S.stanceFt; $('rDrift').value = S.hand === 'R' ? -S.drift : S.drift; $('rOffset').value = S.offset; $('rTarget').value = S.target;
+  // sliders: make "left on screen" = left on slider
+  $('rStance').style.direction = S.hand === 'R' ? 'rtl' : 'ltr';
+  $('rTarget').style.direction = S.hand === 'R' ? 'rtl' : 'ltr';
+  $('vStance').textContent = fb(S.stance); $('vFt').textContent = fb(S.stanceFt); $('vOffset').textContent = fb(S.offset); $('vTarget').textContent = fb(S.target);
+  $('lblFoot').textContent = `서는 곳 (${footName()} 가운데)`;
+  $('hStance').textContent = `${footName()}을 ${fb(S.stance)}번 보드에 놓고 서요. 파울라인에 도착하면 ${fb(M.slide)}번 보드.`;
+  $('vDrift').innerHTML = S.drift === 0 ? '없음' : `<span class="num">${fb(Math.abs(S.drift))}</span><small>보드 ${sideWord(S.drift)}</small>`;
+  $('hOffset').textContent = `공은 ${footName()}보다 ${fb(S.offset)}보드 ${minusSide()}에 놓여요 → ${fb(M.lay)}번 보드.`;
+  $('vRow').textContent = S.row === 'arrow' ? `${(M.yT / FT).toFixed(1)}ft 지점` : '7ft 지점';
+  $('hookName').textContent = `${S.level}단계 · ${HOOK_NAMES[S.level - 1]}`;
+  $('hookDesc').textContent = S.level === 1 ? '거의 휘지 않아요' : `끝까지 약 ${Math.round(M.hp.H / BW)}보드 휨`;
+  $('vOil').textContent = `${OIL_FT[S.oil]}ft`;
+  $('rackTag').textContent = rack.id === 'full' ? '풀 랙' : rack.name + ' 스페어';
+  $('cmpAll').checked = S.cmp; $('cmpAll').disabled = !S.preview; $('preview').checked = S.preview;
+
+  syncResult();
+
+  // readout
+  const cov = M.bp ? xb(M.p.x(HEAD_Y)) - xb(M.bp.x) : null;
+  $('readout').innerHTML = `
+    <dt>서는 곳 (${footName()})</dt><dd>${fb(S.stance)}<small>보드 · ${fb(S.stanceFt)}ft</small></dd>
+    <dt>파울라인 도착 발</dt><dd>${fb(M.slide)}<small>보드</small></dd>
+    <dt>공 놓는 곳</dt><dd>${fb(M.lay)}<small>보드</small></dd>
+    <dt>스팟</dt><dd>${fb(S.target)}<small>보드 · ${(M.yT / FT).toFixed(1)}ft</small></dd>
+    <dt>공이 나가는 방향</dt><dd>${M.p.s === 0 ? '곧게' : fb(Math.abs(M.p.s * 120 / BW))}<small>${M.p.s === 0 ? '' : '보드/10ft · ' + (M.p.s < 0 ? '바깥쪽' : '안쪽')}</small></dd>
+    <div class="sep"></div>` + (!shown() ? '<dt>휘는 곳 · 도착 · 진입각</dt><dd><small>던진 뒤에 보여요</small></dd>' : `
+    <dt>휘기 시작</dt><dd>${M.hp.H > 0 ? '약 ' + Math.round(M.hp.Y0 / FT) : '-'}<small>${M.hp.H > 0 ? 'ft' : ''}</small></dd>
+    <dt>브레이크포인트</dt><dd>${M.bp ? fb(xb(M.bp.x)) : '-'}<small>${M.bp ? '보드 · ' + Math.round(M.bp.y / FT) + 'ft' : '없음'}</small></dd>
+    <dt>꺾인 뒤 휜 폭</dt><dd>${cov !== null ? fb(cov) : '-'}<small>${cov !== null ? '보드' : ''}</small></dd>
+    <div class="sep"></div>
+    <dt>헤드핀 줄 도착</dt><dd>${M.gutterY === null ? fb(M.entryB) : '-'}<small>${M.gutterY === null ? '보드 (포켓 17.5)' : '거터'}</small></dd>
+    <dt>진입각</dt><dd>${M.gutterY === null ? M.angle.toFixed(1) : '-'}<small>${M.gutterY === null ? '° (좋음 4~6°)' : ''}</small></dd>`);
+
+  if (!light || !shown()) syncHelper();
+  syncPlayerChip();
+  if (APPMODE === 'answer' && ansKey(ansBase()) !== ANS_RENDERED) renderAnswers();
+  if (APPMODE === 'quiz' || APPMODE === 'game') { const el = $('qNow'); if (el) el.innerHTML = qNowText(); }
+}
+
+function syncResult() {
+  const rack = rackOf(S.rack), z = zoneOf(M);
+  const linePills = !shown() ? '' : M.gutterY === null
+    ? `<span class="pill">도착 ${fb(M.entryB)}보드</span><span class="pill">진입각 ${M.angle.toFixed(1)}°</span>`
+    : '<span class="pill bad">거터로 가는 라인</span>';
+  let kind, cls, sub, pills;
+  if (anim) { kind = '굴러가는 중…'; cls = 'ready'; sub = '핀 쪽을 보세요'; pills = linePills; }
+  else if (!THROWN) { kind = '던져 보세요'; cls = 'ready'; sub = '라인을 정하고 [던지기]를 누르면 결과가 나와요'; pills = linePills; }
+  else {
+    const d = describe(SIM, rack);
+    kind = d.kind; cls = d.cls; sub = d.sub;
+    pills = (rack.id === 'full' ? `<span class="pill ${z.cls}">${z.name}</span>` : '') + (d.split ? '<span class="pill bad">스플릿</span>' : '') + (M.gutterY === null ? linePills : '');
+  }
+  for (const [k, sb, p] of [['resKind', 'resSub', 'pills'], ['resKindM', 'resSubM', 'pillsM']]) {
+    $(k).textContent = kind; $(k).className = 'res-kind ' + cls; $(sb).textContent = sub; $(p).innerHTML = pills;
+  }
+  // adjustment rule: feedback on the result, so only after the throw
+  let txt;
+  if (!THROWN) txt = '던지고 나면 결과를 보고 발과 스팟을 어떻게 옮길지 알려줘요.';
+  else if (S.rack !== 'full') txt = `<b>스페어 요령</b> — 핀이 ${minusSide()}쪽이면 레인 반대편(${plusSide()})에 서서 대각선으로, ${plusSide()}쪽이면 ${minusSide()}에 서서 던져요. 휨이 큰 공은 10번·7번 같은 끝 핀을 노릴 때 휨이 적은 공을 쓰기도 해요.`;
+  else if (z.id === 'high' || z.id === 'brooklyn' || z.id === 'miss-far') txt = `<b>두껍게(${plusSide()}으로) 맞았어요.</b> 빗나간 쪽으로 따라 움직여요: 발을 <b>${plusSide()}으로 2보드</b>, 스팟은 <b>${plusSide()}으로 1보드</b> (2:1 규칙).`;
+  else if (z.id === 'light' || z.id === 'miss-light') txt = `<b>얇게(${minusSide()}으로) 맞았어요.</b> 빗나간 쪽으로 따라 움직여요: 발을 <b>${minusSide()}으로 2보드</b>, 스팟은 <b>${minusSide()}으로 1보드</b> (2:1 규칙).`;
+  else if (z.id === 'gutter') txt = `<b>거터예요.</b> 스팟을 레인 가운데 쪽으로 옮기거나, 휨이 크면 서는 곳을 ${plusSide()}으로 옮겨 공이 바깥으로 덜 나가게 해요.`;
+  else txt = `<b>포켓에 들어갔어요.</b> 진입각이 4~6°면 스트라이크가 잘 나요. 각이 작으면 발을 ${plusSide()}으로 옮기고 스팟은 조금만 옮겨 바깥으로 더 보내 보세요.`;
+  $('rule').innerHTML = txt;
+}
+
+function predict(stance, target) {
+  const st = Object.assign({}, S, { stance, target });
+  const m = lineFor(st), sim = runSim(st, m);
+  return { m, sim, d: describe(sim, rackOf(S.rack)) };
+}
+// try a few aim points (ball centre slightly inside the pin) and keep the first that knocks the goal down
+function bestSolution(key) {
+  const gp = goalPoint(), inward = gp.X < XC ? 1 : -1;
+  const offs = S.goal === 'pocket' ? [0] : [2, 0, 3.5, 1, 5, -1];
+  let first = null;
+  for (const o of offs) {
+    const to = solveFor(gp.X + inward * o, gp.Y)[key];
+    const ok = to >= 1 && to <= 45 && (key === 'stance' || to <= 39);
+    if (!ok) { if (!first) first = { to, ok: false, pr: null }; continue; }
+    const pr = predict(key === 'stance' ? to : S.stance, key === 'target' ? to : S.target);
+    const hit = pr.m.gutterY === null && (S.goal === 'pocket' || !pr.sim.standing.includes(S.goal));
+    const res = { to, ok: true, pr };
+    if (hit) return res;
+    if (!first || !first.ok) first = res;
+  }
+  return first;
+}
+function syncHelper() {
+  if (!shown()) { $('suggs').innerHTML = '<p class="note">먼저 던져 보세요. 던진 뒤에 발·스팟을 어떻게 옮기면 되는지 알려줘요.</p>'; return; }
+  const gname = S.goal === 'pocket' ? '포켓' : S.goal + '번 핀';
+  const rows = [];
+  const mk = (title, from, key) => {
+    const { to, ok, pr } = bestSolution(key), diff = to - from;
+    const move = diff === 0 ? '지금 그대로' : `${fb(Math.abs(diff))}보드 ${sideWord(diff)}으로`;
+    const predTxt = !ok ? '레인 밖이라 이 방법은 어려워요' : pr.m.gutterY !== null ? '거터 쪽으로 가는 라인이에요' : `라인: 공 도착 ${fb(pr.m.entryB)}보드 · 진입각 ${pr.m.angle.toFixed(1)}° — 결과는 던져서 확인`;
+    rows.push(`<div class="sugg"><span class="t">${title}</span><span class="v"><span class="num">${fb(from)} → ${fb(to)}</span> <span style="font-weight:500;font-size:13px">(${move})</span></span><span class="p">${predTxt}</span><button data-apply="${key}:${to}" ${!ok || diff === 0 ? 'disabled' : ''}>적용</button></div>`);
+  };
+  mk(`스팟은 그대로, ${footName()}만 옮겨서 ${gname} 맞히기`, S.stance, 'stance');
+  mk(`발은 그대로, 스팟만 옮겨서 ${gname} 맞히기`, S.target, 'target');
+  $('suggs').innerHTML = rows.join('');
+}
+
+function update(noSave) { if (THROWN && M) GHOST = M; recompute(); anim = null; THROWN = false; sync(noSave); draw(); if (!noSave) save(); }
+
+// ===================== UI: events =====================
+function stepField(key, v) {
+  // 'L' / 'R' = screen direction; boards grow toward the side away from the ball hand
+  const d = v === 'L' ? (S.hand === 'R' ? 1 : -1) : v === 'R' ? (S.hand === 'R' ? -1 : 1) : +v;
+  if ((key === 'stance' || key === 'drift' || key === 'offset' || key === 'stanceFt') && locked('stance')) return;
+  if (key === 'stance') S.stance = clamp(S.stance + d * 0.5, 1, 45);
+  if (key === 'target') { if (locked('target')) return; S.target = clamp(S.target + d * 0.5, 1, 39); }
+  if (key === 'drift') S.drift = clamp(S.drift + d * 0.5, -6, 6);
+  if (key === 'stanceFt') S.stanceFt = clamp(S.stanceFt + d, 8, 18);
+  if (key === 'offset') S.offset = clamp(S.offset + d, 2, 12);
+  update();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ds = b.dataset;
+  if (onAppClick(b, ds)) return;
+  if (ds.step) { const [k, v] = ds.step.split(':'); stepField(k, v); return; }
+  if (ds.hand) { S.hand = ds.hand; THROWN = false; GHOST = null; buildHooks(); update(); return; }
+  if (ds.level) { S.level = +ds.level; update(); return; }
+  if (ds.oil) { S.oil = ds.oil; update(); return; }
+  if (ds.pattern) { S.pattern = ds.pattern; update(); return; }
+  if (ds.cond) { S.cond = ds.cond; update(); return; }
+  if (ds.row) { S.row = ds.row; update(); return; }
+  if (ds.arrow) { S.target = +ds.arrow; S.row = 'arrow'; update(); return; }
+  if (ds.ft) { S.stanceFt = +ds.ft; update(); return; }
+  if (ds.rack) {
+    S.rack = ds.rack; const r = rackOf(S.rack);
+    if (r.id === 'full') S.goal = 'pocket';
+    else { const front = Math.min(...r.pins.map(n => PIN_OFF[n][1])); S.goal = r.pins.find(n => PIN_OFF[n][1] === front); }
+    update(); return;
+  }
+  if (ds.goal) { S.goal = +ds.goal; update(); return; }
+  if (b.id === 'goalPocket') { S.goal = 'pocket'; update(); return; }
+  if (ds.apply) { const [k, v] = ds.apply.split(':'); S[k] = +v; update(); toast(k === 'stance' ? `${footName()} ${v}보드로 옮겼어요` : `스팟 ${v}보드로 옮겼어요`); return; }
+  if (ds.tab) { TAB = ds.tab; layout(); save(); return; }
+  if (ds.jump) { jumpTo(ds.jump); focusMenu(ds.jump); return; }
+  if (b.id === 'play' || b.id === 'playM') { throwBall(); return; }
+  if (b.id === 'modePC') { MODE = 'pc'; MODE_LOCK = true; layout(); save(); return; }
+  if (b.id === 'modeM') { MODE = 'm'; MODE_LOCK = true; layout(); save(); return; }
+});
+const bindRange = (id, fn) => $(id).addEventListener('input', e => { fn(+e.target.value); update(true); });
+bindRange('rStance', v => S.stance = v);
+bindRange('rFt', v => S.stanceFt = v);
+bindRange('rDrift', v => S.drift = S.hand === 'R' ? -v : v);
+bindRange('rOffset', v => S.offset = v);
+bindRange('rTarget', v => S.target = v);
+['rStance', 'rFt', 'rDrift', 'rOffset', 'rTarget'].forEach(id => $(id).addEventListener('change', () => { syncHelper(); save(); }));
+$('cmpAll').addEventListener('change', e => { S.cmp = e.target.checked; update(); });
+$('preview').addEventListener('change', e => { S.preview = e.target.checked; sync(); draw(); save(); });
+$('oilShow').addEventListener('change', e => { S.oilShow = e.target.checked; save(); draw(); });
+
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1500); }
+
+// canvas interaction (tap = set, mouse hover = board readout; dragging scrolls)
+function tapAt(c, px, py) {
+  const x = c.iX(px), y = c.iY(py);
+  if (y < -3 * FT && y > -APPROACH - 30) {
+    if (locked('stance')) { toast(lockMsg()); return; }
+    S.stance = clamp(r2(xb(x)), 1, 45);
+    let ft = r2(-y / FT); if (Math.abs(ft - 12) <= 0.5) ft = 12; if (Math.abs(ft - 15) <= 0.5) ft = 15;
+    S.stanceFt = clamp(ft, 8, 18); update(); toast(`${footName()} ${fb(S.stance)}보드 · ${fb(S.stanceFt)}ft`);
+  } else if (y >= 0 && y <= 26 * FT) {
+    if (x < -1 || x > LANE_W + 1) return;
+    if (locked('target')) { toast(lockMsg()); return; }
+    S.target = clamp(r2(xb(x)), 1, 39); S.row = Math.abs(y - 7 * FT) < 30 ? 'dot' : 'arrow'; update();
+    toast(`스팟 ${fb(S.target)}보드 (${S.row === 'dot' ? '7ft 도트' : '화살표'})`);
+  } else if (y > HEAD_Y - 20 && y < DECK_END) {
+    if (locked('rack')) return;
+    const r = rackOf(S.rack); let best = null, bd = 9;
+    for (const n of r.pins) { const P = pinXY(n, S.hand), d = Math.hypot(P.x - x, P.y - y); if (d < bd) { bd = d; best = n; } }
+    if (best) { S.goal = best; update(); toast(`목표: ${best}번 핀`); }
+    else if (r.id === 'full') { S.goal = 'pocket'; update(); toast('목표: 포켓'); }
+  }
+}
+for (const P of SECS) {
+  const cv = P.cv; let down = null;
+  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  cv.addEventListener('pointerup', e => {
+    if (down && down.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && P.cam) {
+      const r = cv.getBoundingClientRect(); tapAt(P.cam, e.clientX - r.left, e.clientY - r.top);
+    }
+    down = null;
+  });
+  cv.addEventListener('pointercancel', () => { down = null; });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !P.cam) return;
+    const r = cv.getBoundingClientRect(), wr = $('lanewrap').getBoundingClientRect();
+    const x = P.cam.iX(e.clientX - r.left), y = P.cam.iY(e.clientY - r.top), hv = $('hover');
+    const prev = hoverPanel;
+    if (y > -APPROACH - 30 && y < DECK_END && x > -2 && x < LANE_W + 2) {
+      hoverB = clamp(Math.round(xb(x)), 1, 39); hoverY = y; hoverPanel = P.id;
+      hv.hidden = false; hv.style.left = (e.clientX - wr.left) + 'px'; hv.style.top = (e.clientY - wr.top) + 'px';
+      hv.textContent = `${hoverB}보드 · ${y < 0 ? '뒤 ' : ''}${Math.abs(y / FT).toFixed(1)}ft`;
+    } else { hoverB = null; hv.hidden = true; }
+    if (!anim) draw(prev && prev !== P.id ? [P.id, prev] : [P.id]);
+  });
+  cv.addEventListener('pointerleave', () => { const prev = hoverPanel; hoverB = null; hoverPanel = null; $('hover').hidden = true; if (!anim && prev) draw([prev]); });
+}
+scroller.addEventListener('scroll', () => { $('hover').hidden = true; draw(['_scroll']); }, { passive: true });
+cMini.addEventListener('click', e => {
+  if (!miniCam) return;
+  const r = cMini.getBoundingClientRect();
+  centerOn(miniCam.iY(e.clientY - r.top), true);
+});
+document.addEventListener('keydown', e => {
+  if (!$('picker').hidden) { if (e.key === 'Escape') closePicker(); return; }
+  if (e.target instanceof Element && e.target.closest('input, textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); throwBall(); return; }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault(); const left = e.key === 'ArrowLeft';
+    const d = (left ? 1 : -1) * (S.hand === 'R' ? 1 : -1) * 0.5;
+    if (e.shiftKey) { if (locked('target')) return; S.target = clamp(S.target + d, 1, 39); } else { if (locked('stance')) return; S.stance = clamp(S.stance + d, 1, 45); }
+    update();
+  }
+});
+
+// ===================== players & records (kept in this browser only) =====================
+const PKEY = 'jw-bowl-players-v1', RKEY = 'jw-bowl-rec-v1';
+let PLAYERS = [], REC = {}, STORE_OK = true;
+try { PLAYERS = JSON.parse(localStorage.getItem(PKEY) || '[]') || []; REC = JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch (e) { PLAYERS = []; REC = {}; STORE_OK = false; }
+function saveStore() { try { localStorage.setItem(PKEY, JSON.stringify(PLAYERS)); localStorage.setItem(RKEY, JSON.stringify(REC)); STORE_OK = true; } catch (e) { STORE_OK = false; } }
+const curPlayer = () => PLAYERS.find(p => p.id === CUR) || null;
+const recOf = id => { const r = REC[id] || (REC[id] = { throws: [], quizzes: [], games: [] }); if (!r.games) r.games = []; return r; };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const handName = h => h === 'R' ? '오른손' : '왼손';
+const footOf = h => h === 'R' ? '왼발' : '오른발';
+const physWord = (d, hand) => (d > 0) === (hand === 'R') ? '왼쪽' : '오른쪽';   // board change -> left/right as the bowler sees it
+const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+function applyPlayer(p) {
+  CUR = p.id; p.last = Date.now(); THROWN = false; GHOST = null;
+  Object.assign(S, { hand: p.hand, level: p.level, stance: p.stance, stanceFt: p.stanceFt, target: p.target, offset: p.offset, drift: p.drift || 0, row: 'arrow', rack: 'full', goal: 'pocket' });
+  Q.phase = 'idle'; GM.phase = 'idle';
+  saveStore(); buildHooks(); update(); layout(); jumpTo('approach', false);
+}
+function restoreLine() {
+  const p = curPlayer();
+  if (p) Object.assign(S, { stance: p.stance, target: p.target, stanceFt: p.stanceFt, row: 'arrow' });
+  Object.assign(S, { rack: 'full', goal: 'pocket' });
+  update();
+}
+function syncPlayerChip() {
+  const p = curPlayer();
+  $('pAv').textContent = p ? (p.name.trim()[0] || '?') : '?';
+  $('pName').textContent = p ? p.name : '선수 선택';
+  $('pMeta').textContent = p ? `${handName(p.hand)} · ${p.level}단계` : '';
+}
+function recThrow(counted, mode) {
+  const p = curPlayer(); if (!p) return;
+  const r = recOf(p.id);
+  r.throws.push({ t: Date.now(), m: mode || (APPMODE === 'quiz' ? (counted ? 'quiz' : 'quiz+') : APPMODE), r: S.rack, s: S.stance, tg: S.target, lv: S.level, st: SIM.standing.slice(), g: !!SIM.gutter, ok: !SIM.gutter && SIM.standing.length === 0 });
+  if (r.throws.length > 1500) r.throws.splice(0, r.throws.length - 1500);
+  saveStore();
+}
+function onThrown(a) {
+  if (APPMODE === 'game' && GM.phase === 'rolling') { recThrow(true, 'game'); gameAfterThrow(); return; }
+  if (APPMODE === 'quiz' && Q.kind === 'move') {
+    if (Q.phase === 'show') { Q.phase = 'pick'; renderQuiz(); return; }        // the scenario ball is not the player's
+    if (Q.phase === 'roll') { recThrow(true); moveGrade(); return; }
+  }
+  const counted = APPMODE === 'quiz' && Q.kind === 'stand' && Q.phase === 'ask';
+  if (!(a && a.noRecord)) recThrow(counted);
+  if (counted) quizGrade();
+  if (APPMODE === 'rec') renderRecords();
+}
+
+// ----- player picker
+let PF = null, delArm = null;
+function openPicker() { PF = null; if (!PLAYERS.length) newPF(null); renderPicker(); $('picker').hidden = false; }
+function closePicker() { if (!curPlayer()) return; PF = null; $('picker').hidden = true; }
+function pocketStance(f) {
+  const st = { ...S, hand: f.hand, level: f.level, stanceFt: f.stanceFt, target: f.target, offset: f.offset, drift: f.drift || 0, row: 'arrow', stance: f.stance };
+  return clamp(solveFor(bx(17.5), HEAD_Y, st).stance, 1, 45);
+}
+function newPF(p) {
+  PF = p ? { ...p } : { id: null, name: '', hand: S.hand, level: S.level, stanceFt: S.stanceFt, target: S.target, offset: S.offset, drift: 0, stance: S.stance };
+}
+function renderPicker() {
+  const body = $('pkBody');
+  $('pkTitle').textContent = PF ? (PF.id ? '선수 정보 고치기' : '새 선수') : '누가 칠까요?';
+  if (PF) { body.innerHTML = pickerForm(); return; }
+  const rows = PLAYERS.slice().sort((a, b) => (b.last || 0) - (a.last || 0)).map(p => {
+    const n = REC[p.id] ? REC[p.id].throws.length : 0;
+    return `<div class="prow"><span class="av">${esc(p.name.trim()[0] || '?')}</span>
+      <div class="info"><b>${esc(p.name)}</b><div>${handName(p.hand)} · ${p.level}단계 ${HOOK_NAMES[p.level - 1]} · ${footOf(p.hand)} ${fb(p.stance)} / 스팟 ${fb(p.target)} · 던진 공 ${n}개</div></div>
+      <div class="acts"><button class="btn primary" data-pick="${p.id}">이 선수로 시작</button><button class="btn" data-pedit="${p.id}">고치기</button><button class="btn danger" data-pdel="${p.id}">${delArm === p.id ? '정말 지울까요? 한 번 더' : '지우기'}</button></div></div>`;
+  }).join('');
+  body.innerHTML = `${PLAYERS.length ? `<div class="plist">${rows}</div>` : '<p class="empty">아직 선수가 없어요. 먼저 선수를 만들어 주세요.</p>'}
+    <div class="row"><button class="btn primary" id="pNew">+ 새 선수</button>${curPlayer() ? '<button class="btn ghost" id="pClose">닫기</button>' : ''}</div>
+    <p class="note">선수 정보와 기록은 지금 쓰는 이 기기(이 브라우저)에만 저장돼요. 다른 폰·PC에는 따로 만들어야 해요.${STORE_OK ? '' : ' 지금 브라우저는 저장을 막고 있어서 창을 닫으면 사라져요.'}</p>`;
+}
+function pickerForm() {
+  const f = PF, fn = footOf(f.hand);
+  return `<div class="pform">
+    <div class="field"><div class="lab"><span>이름</span></div><input type="text" id="pfName" maxlength="12" value="${esc(f.name)}" placeholder="예: 홍길동" autocomplete="off"></div>
+    <div class="field"><div class="lab"><span>던지는 손</span></div><div class="seg"><button data-pf="hand:R" aria-pressed="${f.hand === 'R'}">오른손</button><button data-pf="hand:L" aria-pressed="${f.hand === 'L'}">왼손</button></div></div>
+    <div class="field"><div class="lab"><span>구질 (공이 휘는 정도)</span><span class="val">${f.level}<small>단계 · ${HOOK_NAMES[f.level - 1]}</small></span></div>
+      <div class="hooks">${HOOK_NAMES.map((n, i) => `<button data-pf="level:${i + 1}" aria-pressed="${f.level === i + 1}" aria-label="${i + 1}단계 ${n}">${hookSVG(i + 1, f.hand)}<b>${i + 1}</b></button>`).join('')}</div></div>
+    <div class="field"><div class="lab"><span>스트라이크 때 보는 스팟</span><span class="val">${fb(f.target)}<small>보드</small></span></div>
+      <div class="mini-step"><button data-pf="target:L" aria-label="왼쪽으로">←</button><span class="num">${fb(f.target)}</span><button data-pf="target:R" aria-label="오른쪽으로">→</button></div>
+      <div class="quick">${ARROW_BOARDS.map((b, i) => `<button data-pf="target=${b}" aria-pressed="${f.target === b}">${i + 1}번째 (${b})</button>`).join('')}</div></div>
+    <div class="field"><div class="lab"><span>서는 거리</span><span class="val">${fb(f.stanceFt)}<small>ft</small></span></div>
+      <div class="quick"><button data-pf="stanceFt=12" aria-pressed="${f.stanceFt === 12}">12ft 도트 (4걸음)</button><button data-pf="stanceFt=15" aria-pressed="${f.stanceFt === 15}">15ft 도트 (5걸음)</button></div></div>
+    <div class="field"><div class="lab"><span>공과 발 사이</span><span class="val">${fb(f.offset)}<small>보드</small></span></div>
+      <div class="mini-step"><button data-pf="offset:-0.5" aria-label="좁게">−</button><span class="num">${fb(f.offset)}</span><button data-pf="offset:0.5" aria-label="넓게">+</button></div></div>
+    <div class="field"><div class="lab"><span>스트라이크 때 서는 곳 (${fn})</span><span class="val">${fb(f.stance)}<small>보드</small></span></div>
+      <div class="mini-step"><button data-pf="stance:L" aria-label="왼쪽으로">←</button><span class="num">${fb(f.stance)}</span><button data-pf="stance:R" aria-label="오른쪽으로">→</button></div>
+      <div class="row"><button class="btn" data-pf="auto">포켓에 맞게 계산</button></div>
+      <div class="hint">손·구질·스팟을 바꾸면 포켓에 들어가는 자리로 다시 계산돼요. 실제로 서는 자리를 알면 마지막에 직접 고치세요.</div></div>
+    <div class="row"><button class="btn primary" data-pf="save">저장하고 시작</button><button class="btn ghost" data-pf="cancel">취소</button></div>
+  </div>`;
+}
+function pfAction(a) {
+  const f = PF; if (!f) return;
+  const nm = $('pfName'); if (nm) f.name = nm.value;
+  const dirB = v => v === 'L' ? (f.hand === 'R' ? 1 : -1) : (f.hand === 'R' ? -1 : 1);
+  if (a === 'save') {
+    f.name = (f.name || '').trim() || `선수 ${PLAYERS.length + 1}`;
+    let p = f.id ? PLAYERS.find(q => q.id === f.id) : null;
+    if (p) Object.assign(p, f);
+    else { p = { ...f, id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: Date.now() }; PLAYERS.push(p); }
+    PF = null; $('picker').hidden = true; applyPlayer(p); toast(`${p.name} 선수로 시작해요`);
+    return;
+  }
+  if (a === 'cancel') { PF = null; if (!PLAYERS.length) newPF(null); renderPicker(); return; }
+  if (a === 'auto') f.stance = pocketStance(f);
+  else if (a.includes('=')) { const [k, v] = a.split('='); f[k] = +v; if (k === 'target') f.stance = pocketStance(f); }
+  else {
+    const [k, v] = a.split(':');
+    if (k === 'hand') { f.hand = v; f.stance = pocketStance(f); }
+    else if (k === 'level') { f.level = +v; f.stance = pocketStance(f); }
+    else if (k === 'target') { f.target = clamp(f.target + dirB(v) * 0.5, 1, 39); f.stance = pocketStance(f); }
+    else if (k === 'stance') f.stance = clamp(f.stance + dirB(v) * 0.5, 1, 45);
+    else if (k === 'offset') { f.offset = clamp(f.offset + +v, 2, 12); f.stance = pocketStance(f); }
+  }
+  renderPicker();
+}
+function pdel(id) {
+  if (delArm !== id) { delArm = id; renderPicker(); setTimeout(() => { if (delArm === id) { delArm = null; if (!$('picker').hidden && !PF) renderPicker(); } }, 3500); return; }
+  delArm = null; PLAYERS = PLAYERS.filter(p => p.id !== id); delete REC[id];
+  if (CUR === id) CUR = null;
+  saveStore(); save(); renderPicker(); syncPlayerChip();
+}
+
+// ===================== answer sheet: cross-lane spares =====================
+// Same spot as the strike line, move only the feet: pins on the right -> stand left, pins on the left -> stand right.
+const SHEET = [
+  { title: '오른쪽 핀 — 왼쪽에 서서 가로질러', ids: ['10', '6', '6-10', '3', '3-6-10', '3-10', '3-9', '3-5-6-9'] },
+  { title: '왼쪽 핀 — 오른쪽에 서서 가로질러', ids: ['7', '4', '4-7', '2', '2-4-7', '2-7', '2-8', '2-4-5-8'] },
+  { title: '가운데 핀', ids: ['5'] }
+];
+const SHEET_IDS = SHEET.flatMap(g => g.ids);
+const ANS = new Map();
+let ANS_RENDERED = '', ansJob = 0;
+function ansBase() {
+  const p = curPlayer();
+  return { hand: S.hand, level: S.level, oil: S.oil, pattern: S.pattern, cond: S.cond, offset: S.offset, drift: S.drift, row: 'arrow',
+    stance: p ? p.stance : S.stance, target: p ? p.target : S.target, stanceFt: p ? p.stanceFt : S.stanceFt };
+}
+const ansKey = b => [b.hand, b.level, b.oil, b.pattern, b.cond, b.offset, b.drift, b.stance, b.target].join('|');
+function leaveSide(pins) { const m = pins.reduce((a, n) => a + PIN_OFF[n][0], 0) / pins.length; return m > 1 ? 'left' : m < -1 ? 'right' : 'mid'; }
+function keyPin(pins) { const front = Math.min(...pins.map(n => PIN_OFF[n][1])); return pins.find(n => PIN_OFF[n][1] === front); }
+function leaveName(id, html = true) {
+  const r = rackOf(id), k = r.name; if (r.pins.length === 1) return `${k}번 핀`;
+  const nm = LEAVE_NAMES[k]; if (!nm) return k;
+  const extra = nm.replace(k, '').trim();
+  return html ? `${k} <small>${extra}</small>` : `${k} ${extra}`;
+}
+function leaveSVG(pins) {
+  const rows = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]; let out = '';
+  rows.forEach((r, ri) => r.forEach((n, ci) => { out += `<circle cx="${8 + (ci * 2 + ri) * 7.5}" cy="${6 + ri * 10}" r="4.4"${pins.includes(n) ? ' class="on"' : ''}/>`; }));
+  return `<svg class="leave" viewBox="0 0 62 42" aria-hidden="true">${out}</svg>`;
+}
+function clears(b, rackId, stance, target) {
+  const st = { ...b, rack: rackId, stance, target };
+  const m = lineFor(st); if (m.gutterY !== null) return false;
+  return runSim(st, m).standing.length === 0;
+}
+// search the feet position (0.5-board steps) on the cross-lane side; keep the widest band that clears the leave
+function answerFor(rackId, b = ansBase()) {
+  const k = ansKey(b) + '#' + rackId;
+  if (ANS.has(k)) return ANS.get(k);
+  const pins = rackOf(rackId).pins, side = leaveSide(pins), key = keyPin(pins);
+  const kp = pinXY(key, b.hand), dir = b.hand === 'R' ? 1 : -1; // (boards * dir) > 0 = toward the bowler's left
+  const sideOK = s => side === 'right' ? (s - b.stance) * dir >= 1 : side === 'left' ? (s - b.stance) * dir <= -1 : true;
+  const midOf = r => r2((r[0] + r[r.length - 1]) / 2);
+  const search = target => {
+    const est = solveFor(kp.x, kp.y, { ...b, target }).stance;
+    let best = null, run = [];
+    const flush = () => {
+      if (run.length && (!best || run.length > best.length || (run.length === best.length && Math.abs(midOf(run) - est) < Math.abs(midOf(best) - est)))) best = run;
+      run = [];
+    };
+    for (let s = r2(est - 9); s <= est + 9; s += 0.5) {
+      if (s < 1 || s > 45 || !sideOK(s)) { flush(); continue; }
+      if (clears(b, rackId, s, target)) run.push(s); else flush();
+    }
+    flush();
+    return best;
+  };
+  let res = null;
+  for (const dt of [0, 3, -3, 6, -6]) {
+    const target = b.target + dt; if (target < 1 || target > 39) continue;
+    const run = search(target);
+    if (run) { res = { ok: true, stance: midOf(run), target, lo: run[0], hi: run[run.length - 1], tol: (run[run.length - 1] - run[0]) / 2 }; break; }
+  }
+  const out = Object.assign({ rackId, side, key, base: b, ok: false }, res || {});
+  ANS.set(k, out);
+  return out;
+}
+// the band of feet positions that still clears the leave
+function rangeText(a) {
+  return a.hi > a.lo ? `처리되는 발 위치 ${fb(a.lo)} ~ ${fb(a.hi)}보드 (폭 ${fb(a.hi - a.lo)}보드)` : `${fb(a.lo)}보드 한 곳뿐이에요 — 정확히 서야 해요`;
+}
+const dirText = side => side === 'right' ? '왼쪽에 서서 → 오른쪽으로' : side === 'left' ? '오른쪽에 서서 → 왼쪽으로' : '가운데로';
+function tipText(a, pins) {
+  let t = a.side === 'right' ? '레인 왼쪽에 서서 오른쪽 핀을 향해 대각선으로 던져요.'
+    : a.side === 'left' ? '레인 오른쪽에 서서 왼쪽 핀을 향해 대각선으로 던져요.'
+    : '스트라이크 자리 근처에서 그대로 노려요.';
+  if (pins.length > 1) t += ` 맨 앞 ${a.key}번 핀을 맞혀서 뒤쪽 핀까지 쓰러뜨려요.`;
+  if (a.ok && a.target !== a.base.target) t += ' 발만으로는 안 돼서 스팟도 옮겼어요.';
+  return t;
+}
+function moveText(d, hand) { return d === 0 ? '그대로' : `${physWord(d, hand)}으로 ${fb(Math.abs(d))}`; }
+function ansItem(id, a) {
+  const pins = rackOf(id).pins;
+  const top = `<div class="ans-t"><b>${leaveName(id)}</b>${a ? `<span class="dir">${dirText(a.side)}</span>` : ''}</div>`;
+  if (!a) return `${leaveSVG(pins)}<div class="ans-b">${top}<div class="ans-m">계산하는 중…</div></div>`;
+  if (!a.ok) return `${leaveSVG(pins)}<div class="ans-b">${top}<div class="ans-m">이 구질로는 처리할 자리를 못 찾았어요</div><div class="ans-s">휨이 적은 구질로 바꾸거나 스팟을 크게 옮겨 보세요.</div></div>`;
+  const b = a.base, fn = footOf(b.hand);
+  return `${leaveSVG(pins)}<div class="ans-b">${top}
+    <div class="ans-m">${fn} <span class="num">${fb(a.stance)}</span> <small>(${moveText(a.stance - b.stance, b.hand)})</small> · 스팟 <span class="num">${fb(a.target)}</span> <small>(${moveText(a.target - b.target, b.hand)})</small></div>
+    <div class="ans-s">${rangeText(a)}</div>
+    <div class="ans-s">${tipText(a, pins)}</div>
+    <button class="btn go" data-ansgo="${id}">레인에서 보기</button></div>`;
+}
+function renderAnswers() {
+  if (!$('ansList')) return;
+  const b = ansBase(), key = ansKey(b), job = ++ansJob; ANS_RENDERED = key;
+  const p = curPlayer(), fn = footOf(b.hand);
+  $('ansTag').textContent = `${p ? p.name + ' · ' : ''}${handName(b.hand)} ${b.level}단계`;
+  const st = { ...b, rack: 'full' }, m = lineFor(st), sim = runSim(st, m), z = zoneOf(m);
+  const ok = !sim.gutter && !sim.standing.length, need = solveFor(bx(17.5), HEAD_Y, st).stance;
+  $('ansHead').innerHTML = `
+    <div><b>기준 라인</b> — ${fn} ${fb(b.stance)}보드 · 스팟 ${fb(b.target)}보드 (${fb(b.stanceFt)}ft) · 오일 ${OIL_FT[b.oil]}ft ${b.pattern === 'house' ? '하우스' : '스포츠'}${b.cond === 'burned' ? ' · 몇 게임 친 뒤' : ''}</div>
+    <div>${ok ? `이 라인으로 <b>스트라이크</b>가 나와요 (도착 ${fb(m.entryB)}보드 · ${m.angle.toFixed(1)}°).` : `이 라인은 지금 <b>${z.name}</b>${sim.standing.length && !sim.gutter ? ` (남은 핀 ${sim.standing.join('-')})` : ''}이에요. 포켓에 맞추려면 ${fn} ${fb(need)}보드에 서 보세요.`}</div>
+    <div><b>방법</b> — 스팟은 스트라이크 때 그대로 두고 <b>발만 옮겨요</b>. 핀이 오른쪽에 있으면 왼쪽에 서고, 왼쪽에 있으면 오른쪽에 서서 레인을 대각선으로 가로질러요. 공이 비스듬히 들어가서 핀을 맞힐 수 있는 폭이 넓어져요. 가운데에서 먼 핀일수록 발을 더 많이 옮겨요.</div>
+    <div class="note">숫자는 이 프로그램이 직접 던져 보고 찾은 자리예요. 실제 레인은 공과 오일 상태에 따라 달라서, 처음엔 이 숫자로 서 보고 결과를 보며 조정하세요.</div>`;
+  let html = '';
+  for (const g of SHEET) {
+    html += `<div class="ansgroup">${g.title}</div>`;
+    for (const id of g.ids) { const k = key + '#' + id; html += `<div class="ans${ANS.has(k) ? '' : ' pending'}" id="ans-${id}">${ansItem(id, ANS.get(k) || null)}</div>`; }
+  }
+  $('ansList').innerHTML = html;
+  const queue = SHEET_IDS.filter(id => !ANS.has(key + '#' + id));
+  const step = () => {
+    if (job !== ansJob || APPMODE !== 'answer') return;
+    const id = queue.shift(); if (!id) return;
+    const a = answerFor(id, b), el = $('ans-' + id);
+    if (el) { el.className = 'ans'; el.innerHTML = ansItem(id, a); }
+    setTimeout(step, 0);
+  };
+  setTimeout(step, 20);
+}
+
+// ===================== quizzes =====================
+// kind 'stand': a leave is shown, the player picks where to stand and throws (cleared = correct)
+// kind 'move' : the strike ball misses (lane changed / feet off), the player picks how to move (2:1 rule)
+const Q = { kind: 'stand', phase: 'idle', n: 10, diff: 'feet', items: [], i: 0, score: 0, lane: null, base: null };
+const quizActive = () => ['ask', 'done', 'show', 'pick', 'roll'].includes(Q.phase);
+const laneOf = st => ({ oil: st.oil, pattern: st.pattern, cond: st.cond });
+const LANE_VARIANTS = [
+  { id: 'burned', name: '몇 게임 친 뒤 — 공이 다닌 길이 말라서 더 일찍 휘어요', set: { cond: 'burned' } },
+  { id: 'short', name: '오일이 짧아졌어요 — 더 많이 휘어요', set: { oil: 'short' } },
+  { id: 'long', name: '오일이 길어졌어요 — 덜 휘어요', set: { oil: 'long' } },
+  { id: 'same', name: '레인은 그대로, 서는 곳이 조금 어긋났어요', set: {} }
+];
+function locked(what) {
+  if (APPMODE === 'quiz' && quizActive()) {
+    if (Q.kind === 'move') return true;
+    return what === 'rack' || (what === 'target' && Q.diff === 'feet');
+  }
+  if (APPMODE === 'game' && gameActive()) return what === 'rack' || GM.phase !== 'aim';
+  return false;
+}
+function lockMsg() {
+  if (APPMODE === 'quiz' && Q.kind === 'move') return '이 문제는 보기 중에서 골라요';
+  if (APPMODE === 'quiz') return '이 퀴즈에서는 스팟이 고정이에요';
+  return '지금은 바꿀 수 없어요';
+}
+function qNowText() { return `지금: ${footName()} <b class="num">${fb(S.stance)}</b>보드 · 스팟 <b class="num">${fb(S.target)}</b>보드`; }
+function throwBall() {
+  if (APPMODE === 'game' && gameActive()) { if (GM.phase === 'aim') gameThrow(); else if (GM.phase === 'after') toast('[다음 공]을 눌러 주세요'); return; }
+  if (APPMODE === 'quiz' && Q.kind === 'move' && quizActive()) { if (Q.phase === 'pick') toast('보기 중에서 하나를 골라 주세요'); return; }
+  play();
+}
+
+function quizStart() {
+  if (!curPlayer()) { openPicker(); return; }
+  THROWN = false; GHOST = null;
+  Q.items = []; Q.i = 0; Q.score = 0; Q.lane = laneOf(S); Q.base = ansBase();
+  if (Q.kind === 'stand') {
+    let prev = null;
+    for (let k = 0; k < Q.n; k++) {
+      let id; do { id = SHEET_IDS[Math.floor(Math.random() * SHEET_IDS.length)]; } while (id === prev);
+      prev = id; Q.items.push({ rack: id });
+    }
+    quizAsk();
+  } else {
+    for (let k = 0; k < Q.n; k++) Q.items.push({});
+    moveAsk();
+  }
+  layout();
+}
+function quizAsk() {
+  const b = ansBase(), it = Q.items[Q.i];
+  let a = answerFor(it.rack, b), tries = 0;
+  while (!a.ok && tries++ < 12) { it.rack = SHEET_IDS[Math.floor(Math.random() * SHEET_IDS.length)]; a = answerFor(it.rack, b); }
+  it.ans = a;
+  Object.assign(S, { rack: it.rack, goal: a.key, stance: b.stance, target: b.target, stanceFt: b.stanceFt, row: 'arrow' });
+  Q.phase = 'ask'; update(); jumpTo('approach'); renderQuiz();
+}
+function quizGrade() {
+  const it = Q.items[Q.i];
+  it.ok = !SIM.gutter && SIM.standing.length === 0; it.gutter = !!SIM.gutter;
+  it.stance = S.stance; it.target = S.target; it.left = SIM.standing.slice();
+  if (it.ok) Q.score++;
+  Q.phase = 'done'; renderQuiz();
+}
+// ---- move quiz
+function moveScenario(b) {
+  for (let k = 0; k < 80; k++) {
+    const v = LANE_VARIANTS[Math.floor(Math.random() * LANE_VARIANTS.length)];
+    const e = v.id === 'same' ? (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 4) * 0.5) : (Math.floor(Math.random() * 5) - 2) * 0.5;
+    const lane = { ...b, ...v.set }, st = { ...lane, stance: b.stance + e, rack: 'full' };
+    const m = lineFor(st); if (m.gutterY !== null) continue;
+    const d = m.entryB - 17.5; if (Math.abs(d) < 1.5 || Math.abs(d) > 7) continue;
+    const sim = runSim(st, m); if (!sim.standing.length) continue;
+    return { v, lane, stance: st.stance, target: b.target, d, m, left: sim.standing.slice() };
+  }
+  return null;
+}
+function moveOptions(sc) {
+  const sg = Math.sign(sc.d); // + : missed toward the head pin side (high)
+  const evalOpt = (df, dt) => {
+    const st = { ...sc.lane, stance: sc.stance + df, target: sc.target + dt, rack: 'full' }, m = lineFor(st), g = m.gutterY !== null;
+    const sim = g ? null : runSim(st, m);
+    return { df, dt, err: g ? 99 : Math.abs(m.entryB - 17.5), strike: !g && !sim.standing.length };
+  };
+  let mm = 2, be = 1e9;
+  for (const k of [1, 2, 3, 4, 5, 6]) { const r = evalOpt(sg * k, sg * k / 2); if (r.err < be) { be = r.err; mm = k; } }
+  const opts = [evalOpt(sg * mm, sg * mm / 2), evalOpt(-sg * mm, -sg * mm / 2), evalOpt(sg * mm, -sg * mm / 2), evalOpt(0, 0)];
+  let best = 0;
+  opts.forEach((o, i) => { const bo = opts[best]; if ((o.strike && !bo.strike) || (o.strike === bo.strike && o.err < bo.err)) best = i; });
+  opts.forEach((o, i) => { o.correct = i === best; });
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return opts;
+}
+function optLabel(o, hand) {
+  if (!o.df && !o.dt) return '그대로 다시 던진다';
+  return `${footOf(hand)} ${physWord(o.df, hand)}으로 ${fb(Math.abs(o.df))} · 스팟 ${o.dt ? `${physWord(o.dt, hand)}으로 ${fb(Math.abs(o.dt))}` : '그대로'}`;
+}
+function moveAsk() {
+  const it = Q.items[Q.i], sc = moveScenario(Q.base);
+  if (!sc) { toast('문제를 만들지 못했어요'); quizStop(); return; }
+  it.sc = sc; it.opts = moveOptions(sc);
+  Object.assign(S, Q.lane, sc.v.set, { stance: sc.stance, target: sc.target, stanceFt: Q.base.stanceFt, row: 'arrow', rack: 'full', goal: 'pocket' });
+  Q.phase = 'show'; update(); renderQuiz();
+  setTimeout(() => { if (Q.phase === 'show') play({ noRecord: true }); }, 400);
+}
+function moveChoose(i) {
+  const it = Q.items[Q.i]; if (Q.phase !== 'pick') return;
+  const o = it.opts[i]; it.pick = i;
+  Object.assign(S, { stance: it.sc.stance + o.df, target: it.sc.target + o.dt });
+  Q.phase = 'roll'; update(); jumpTo('approach'); renderQuiz();
+  setTimeout(() => { if (Q.phase === 'roll') play(); }, 300);
+}
+function moveGrade() {
+  const it = Q.items[Q.i];
+  it.ok = it.opts[it.pick].correct; it.gutter = !!SIM.gutter; it.left = SIM.standing.slice();
+  if (it.ok) Q.score++;
+  Q.phase = 'done'; renderQuiz();
+}
+function quizNext() {
+  Q.i++;
+  if (Q.i < Q.items.length) { if (Q.kind === 'stand') quizAsk(); else moveAsk(); return; }
+  Q.phase = 'end';
+  const p = curPlayer();
+  if (p) {
+    recOf(p.id).quizzes.push({ t: Date.now(), kind: Q.kind, n: Q.items.length, score: Q.score, diff: Q.kind === 'stand' ? Q.diff : null, lv: S.level,
+      items: Q.items.map(it => Q.kind === 'stand' ? { r: it.rack, ok: !!it.ok, s: it.stance, tg: it.target, as: it.ans && it.ans.stance, at: it.ans && it.ans.target } : { v: it.sc && it.sc.v.id, ok: !!it.ok }) });
+    saveStore();
+  }
+  Object.assign(S, Q.lane || {}); restoreLine(); layout();
+}
+function quizStop() { Q.phase = 'idle'; Object.assign(S, Q.lane || {}); restoreLine(); layout(); }
+
+function quizIntro() {
+  const p = curPlayer(), qz = p ? recOf(p.id).quizzes.filter(q => (q.kind || 'stand') === Q.kind) : [], last = qz[qz.length - 1];
+  const best = qz.length ? Math.max(...qz.map(q => Math.round(q.score / q.n * 100))) : null;
+  const endHtml = Q.phase === 'end'
+    ? `<div class="qres ${Q.score >= Q.items.length * 0.7 ? 'ok' : 'no'}"><b>${Q.items.length}문제 중 ${Q.score}개</b>맞혔어요 (${Math.round(Q.score / Q.items.length * 100)}점)</div>
+       <div class="qlist">${Q.items.map((it, i) => `<span class="${it.ok ? 'ok' : 'no'}">${Q.kind === 'stand' ? it.rack : i + 1}</span>`).join('')}</div>` : '';
+  const desc = Q.kind === 'stand'
+    ? '남은 핀이 나오면 <b>어디에 설지</b> 정해서 던져요. 핀이 다 쓰러지면 정답이에요. 정답 자리는 여러 곳일 수 있어요. 문제마다 스트라이크 자리에서 시작해요.'
+    : '레인이 바뀌거나 발이 어긋나서 스트라이크 공이 <b>하이나 라이트</b>로 맞아요. 다음 공을 <b>어떻게 옮길지</b> 4개 중에서 골라요. 고른 대로 던져 보고, 포켓에 가장 가까운 답이 정답이에요.';
+  return `${endHtml}
+    <div class="field"><div class="lab"><span>퀴즈 종류</span></div><div class="seg"><button data-qk="stand" aria-pressed="${Q.kind === 'stand'}">어디에 설까?</button><button data-qk="move" aria-pressed="${Q.kind === 'move'}">어떻게 옮길까?</button></div></div>
+    <p class="qmsg">${desc}</p>
+    <div class="field"><div class="lab"><span>문제 수</span></div><div class="seg">${[5, 10, 20].map(n => `<button data-qn="${n}" aria-pressed="${Q.n === n}">${n}문제</button>`).join('')}</div></div>
+    ${Q.kind === 'stand' ? `<div class="field"><div class="lab"><span>정할 것</span></div><div class="seg"><button data-qd="feet" aria-pressed="${Q.diff === 'feet'}">발만 (스팟 고정)</button><button data-qd="both" aria-pressed="${Q.diff === 'both'}">발 + 스팟</button></div></div>` : ''}
+    <div class="row"><button class="btn primary" id="qStart">${Q.phase === 'end' ? '다시 하기' : '퀴즈 시작'}</button>${Q.phase === 'end' ? '<button class="btn" data-am="rec">기록 보기</button>' : ''}</div>
+    ${last ? `<p class="note">지난번 ${fmtDate(last.t)} · ${last.n}문제 중 ${last.score}개 · 최고 ${best}점</p>` : ''}`;
+}
+function standView(it) {
+  const a = it.ans, pins = rackOf(it.rack).pins, fn = footOf(a.base.hand);
+  let body = `<div class="qtop"><span>문제 <b>${Q.i + 1}</b> / ${Q.items.length}</span><span>맞힌 개수 <b>${Q.score}</b></span></div>
+    <div class="qleave">${leaveSVG(pins)}<div class="nm">${leaveName(it.rack)}</div></div>`;
+  if (Q.phase === 'ask') {
+    body += `<p class="qmsg">어프로치 칸을 눌러 <b>서는 곳</b>을 정하고${Q.diff === 'both' ? ', 스팟 칸을 눌러 <b>조준점</b>도 정한 뒤' : ''} [던지기]를 누르세요.${Q.diff === 'feet' ? ' 스팟은 스트라이크 때 그대로예요.' : ''}</p>
+      <div class="qmsg" id="qNow">${qNowText()}</div>
+      <div class="row"><button class="btn primary" data-q="throw">던지기</button><button class="btn ghost" data-q="stop">그만하기</button></div>`;
+  } else {
+    body += `<div class="qres ${it.ok ? 'ok' : 'no'}"><b>${it.ok ? '정답!' : '아쉬워요'}</b>${it.ok ? '핀을 모두 쓰러뜨렸어요' : it.gutter ? '거터예요' : `남은 핀 ${it.left.join('-')}`}</div>
+      <p class="qmsg">모범답안: ${fn} <b class="num">${fb(a.stance)}</b>보드 (${moveText(a.stance - a.base.stance, a.base.hand)}) · 스팟 <b class="num">${fb(a.target)}</b>보드 — 내가 선 곳 <b class="num">${fb(it.stance)}</b>보드</p>
+      <p class="qmsg">${rangeText(a)}</p>
+      <p class="qmsg">${tipText(a, pins)}</p>
+      <div class="row"><button class="btn primary" data-q="next">${Q.i + 1 < Q.items.length ? '다음 문제' : '결과 보기'}</button><button class="btn" data-q="model">모범답안으로 던져 보기</button><button class="btn ghost" data-q="stop">그만하기</button></div>`;
+  }
+  return body;
+}
+function moveView(it) {
+  const top = `<div class="qtop"><span>문제 <b>${Q.i + 1}</b> / ${Q.items.length}</span><span>맞힌 개수 <b>${Q.score}</b></span></div>`;
+  const sc = it.sc; if (!sc) return top + '<p class="qmsg">문제를 만드는 중…</p>';
+  const b = Q.base, fn = footOf(b.hand), high = sc.d > 0;
+  const lane = `<p class="qmsg">상황: <b>${sc.v.name}</b><br>기준 자리 ${fn} ${fb(b.stance)} · 스팟 ${fb(b.target)}${sc.stance !== b.stance ? ` → 이번엔 ${fn} ${fb(sc.stance)}에 섰어요` : ''}</p>`;
+  if (Q.phase === 'show') return top + lane + '<p class="qmsg">이 자리에서 던져 볼게요. 공이 어디로 가는지 보세요…</p>';
+  const what = `<div class="qres no"><b>${high ? '하이 (두껍게)' : '라이트 (얇게)'}</b>도착 ${fb(sc.m.entryB)}보드 (포켓 17.5) · 남은 핀 ${sc.left.join('-')}</div>`;
+  if (Q.phase === 'pick') return top + lane + what + `<p class="qmsg"><b>다음 공은 어떻게 옮길까요?</b> (레인은 그대로예요)</p>
+    <div class="opts">${it.opts.map((o, i) => `<button class="btn opt" data-mv="${i}">${optLabel(o, b.hand)}</button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-q="stop">그만하기</button></div>`;
+  const pick = it.opts[it.pick], best = it.opts.find(o => o.correct);
+  if (Q.phase === 'roll') return top + lane + what + `<p class="qmsg">고른 답: <b>${optLabel(pick, b.hand)}</b> — 던지는 중…</p>`;
+  const res = it.gutter ? '거터' : it.left.length ? `남은 핀 ${it.left.join('-')}` : '스트라이크!';
+  return top + lane + what + `<div class="qres ${it.ok ? 'ok' : 'no'}"><b>${it.ok ? '정답!' : '아쉬워요'}</b>고른 답으로 던진 결과: ${res}</div>
+    <p class="qmsg">가장 좋은 답: <b>${optLabel(best, b.hand)}</b></p>
+    <p class="qmsg">${high ? '하이' : '라이트'}로 맞으면 공이 빗나간 쪽(<b>${physWord(Math.sign(sc.d), b.hand)}</b>)으로 발을 옮기고, 스팟은 그 절반만 같은 쪽으로 옮겨요 (발 2 : 스팟 1). 그러면 공이 포켓 쪽으로 돌아와요.</p>
+    <div class="row"><button class="btn primary" data-q="next">${Q.i + 1 < Q.items.length ? '다음 문제' : '결과 보기'}</button><button class="btn ghost" data-q="stop">그만하기</button></div>`;
+}
+function renderQuiz() {
+  const el = $('quizBody'); if (!el) return;
+  if (!quizActive()) { el.innerHTML = quizIntro(); return; }
+  const it = Q.items[Q.i];
+  if (!it) { Q.phase = 'idle'; el.innerHTML = quizIntro(); return; }
+  if (Q.kind === 'stand') { if (!it.ans) { Q.phase = 'idle'; el.innerHTML = quizIntro(); return; } el.innerHTML = standView(it); }
+  else el.innerHTML = moveView(it);
+}
+
+// ===================== 10-frame game =====================
+// The aim is the player's; each throw drifts a little like a real bowler (accuracy setting).
+const ACC = {
+  pro: { s: 0.4, t: 0.4, name: '정확하게', desc: '거의 조준한 대로 가요 (보드 ±0.4 정도).' },
+  mid: { s: 0.9, t: 0.8, name: '보통', desc: '조준에서 보드 ±1 정도 빗나가요.' },
+  shaky: { s: 1.6, t: 1.4, name: '흔들림 많음', desc: '조준에서 보드 ±1.5 정도 크게 빗나가요.' }
+};
+const GM = { phase: 'idle', acc: 'mid', frames: [], f: 0, ball: 0, standing: ALL_PINS.slice(), next: null, last: null, actual: null, hint: '', lane: null };
+const gameActive = () => ['aim', 'rolling', 'after'].includes(GM.phase);
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function gameTotals(frames) {
+  const rolls = frames.flatMap(fr => fr.rolls), out = []; let idx = 0, total = 0, broken = false;
+  for (let f = 0; f < 10; f++) {
+    const r = frames[f].rolls, at = idx; idx += r.length;
+    if (broken || !r.length) { out.push(null); broken = true; continue; }
+    let v = null;
+    if (f < 9) {
+      if (r[0] === 10) { if (rolls[at + 1] !== undefined && rolls[at + 2] !== undefined) v = 10 + rolls[at + 1] + rolls[at + 2]; }
+      else if (r.length === 2) { if (r[0] + r[1] === 10) { if (rolls[at + 2] !== undefined) v = 10 + rolls[at + 2]; } else v = r[0] + r[1]; }
+    } else {
+      const need = r[0] === 10 || r[0] + (r[1] ?? 0) === 10 ? 3 : 2;
+      if (r.length >= need) v = r.reduce((a, c) => a + c, 0);
+    }
+    if (v === null) { out.push(null); broken = true; continue; }
+    total += v; out.push(total);
+  }
+  return out;
+}
+function frameMarks(f, r) {
+  const sym = v => v === 0 ? '-' : String(v), m = [];
+  if (f < 9) {
+    if (r[0] === 10) return ['', 'X'];
+    m.push(r.length > 0 ? sym(r[0]) : '');
+    m.push(r.length > 1 ? (r[0] + r[1] === 10 ? '/' : sym(r[1])) : '');
+    return m;
+  }
+  for (let i = 0; i < 3; i++) {
+    if (i >= r.length) { m.push(''); continue; }
+    const v = r[i];
+    if (i === 0) m.push(v === 10 ? 'X' : sym(v));
+    else if (i === 1) m.push(r[0] === 10 ? (v === 10 ? 'X' : sym(v)) : (r[0] + v === 10 ? '/' : sym(v)));
+    else if (r[0] === 10 && r[1] === 10) m.push(v === 10 ? 'X' : sym(v));
+    else if (r[0] === 10) m.push(r[1] + v === 10 ? '/' : sym(v));
+    else m.push(v === 10 ? 'X' : sym(v));
+  }
+  return m;
+}
+function boardHTML() {
+  const tot = gameTotals(GM.frames);
+  return `<div class="board">${GM.frames.map((fr, f) => `<div class="fr${f === GM.f && gameActive() ? ' cur' : ''}"><div class="fn">${f + 1}</div><div class="mk">${frameMarks(f, fr.rolls).map(x => `<span>${x}</span>`).join('')}</div><div class="tt">${tot[f] ?? ''}</div></div>`).join('')}</div>`;
+}
+const lastTotal = tot => { for (let i = tot.length - 1; i >= 0; i--) if (tot[i] !== null) return tot[i]; return 0; };
+function gameStart() {
+  if (!curPlayer()) { openPicker(); return; }
+  THROWN = false; GHOST = null;
+  Object.assign(GM, { frames: Array.from({ length: 10 }, () => ({ rolls: [] })), f: 0, ball: 0, standing: ALL_PINS.slice(), next: null, last: null, lane: laneOf(S) });
+  gameSetup(); layout();
+}
+function gameSetup() {
+  const p = curPlayer();
+  Object.assign(S, { rack: rackIdFor(GM.standing), stance: p.stance, target: p.target, stanceFt: p.stanceFt, row: 'arrow' });
+  S.goal = GM.standing.length === 10 ? 'pocket' : keyPin(GM.standing);
+  GM.hint = ''; GM.phase = 'aim'; update(); jumpTo('approach'); renderGame();
+}
+function gameThrow() {
+  if (GM.phase !== 'aim') return;
+  const a = ACC[GM.acc], n = sd => clamp(gauss() * sd, -2.5 * sd, 2.5 * sd);
+  const st = { ...S, stance: S.stance + n(a.s), target: S.target + n(a.t) };
+  M = lineFor(st); SIM = runSim(st, M);           // the ball that was actually thrown
+  GM.actual = { s: st.stance, t: st.target };
+  GM.phase = 'rolling'; renderGame(); play();
+}
+function gameAfterThrow() {
+  const fr = GM.frames[GM.f], before = GM.standing.length, left = SIM.standing.slice(), knocked = before - left.length;
+  fr.rolls.push(knocked);
+  let next = null;
+  if (GM.f < 9) next = GM.ball === 0 && knocked < 10 ? { f: GM.f, ball: 1, standing: left } : { f: GM.f + 1, ball: 0, standing: ALL_PINS.slice() };
+  else {
+    const r = fr.rolls;
+    if (GM.ball === 0) next = { f: 9, ball: 1, standing: knocked === 10 ? ALL_PINS.slice() : left };
+    else if (GM.ball === 1) {
+      if (r[0] === 10) next = { f: 9, ball: 2, standing: r[1] === 10 ? ALL_PINS.slice() : left };
+      else if (r[0] + r[1] === 10) next = { f: 9, ball: 2, standing: ALL_PINS.slice() };
+    }
+  }
+  GM.next = next;
+  GM.last = { knocked, left, gutter: !!SIM.gutter, strike: before === 10 && knocked === 10, spare: before < 10 && !left.length, aim: { s: S.stance, t: S.target }, act: GM.actual };
+  GM.phase = 'after'; renderGame();
+}
+function gameNext() {
+  if (!GM.next) { gameEnd(); return; }
+  Object.assign(GM, { f: GM.next.f, ball: GM.next.ball, standing: GM.next.standing });
+  gameSetup();
+}
+function gameEnd() {
+  GM.phase = 'end';
+  const p = curPlayer(), tot = gameTotals(GM.frames);
+  if (p) { recOf(p.id).games.push({ t: Date.now(), score: lastTotal(tot), acc: GM.acc, lv: S.level, rolls: GM.frames.map(fr => fr.rolls) }); saveStore(); }
+  Object.assign(S, GM.lane || {}); restoreLine(); layout();
+}
+function gameStop() { GM.phase = 'idle'; Object.assign(S, GM.lane || {}); restoreLine(); layout(); }
+function gameHint() {
+  const p = curPlayer(), fn = footOf(S.hand);
+  if (GM.standing.length === 10) GM.hint = `스트라이크 라인: ${fn} <b>${fb(p.stance)}</b> · 스팟 <b>${fb(p.target)}</b>`;
+  else {
+    const a = answerFor(rackIdFor(GM.standing));
+    GM.hint = a.ok ? `답안: ${fn} <b>${fb(a.stance)}</b> (${moveText(a.stance - a.base.stance, a.base.hand)}) · 스팟 <b>${fb(a.target)}</b> — ${rangeText(a)}` : '이 핀은 답안을 못 찾았어요. 맨 앞 핀만이라도 맞혀 보세요.';
+  }
+  renderGame();
+}
+function renderGame() {
+  const el = $('gameBody'); if (!el) return;
+  const p = curPlayer(), games = p ? recOf(p.id).games : [];
+  $('gameTag').textContent = ACC[GM.acc].name;
+  if (!gameActive()) {
+    const best = games.length ? Math.max(...games.map(g => g.score)) : null;
+    const endHtml = GM.phase === 'end' && GM.frames.length
+      ? `<div class="row" style="justify-content:space-between"><span class="bigscore">${lastTotal(gameTotals(GM.frames))}점</span><span class="qmsg">${best !== null && lastTotal(gameTotals(GM.frames)) >= best ? '최고 기록이에요!' : `최고 ${best}점`}</span></div>${boardHTML()}` : '';
+    el.innerHTML = `${endHtml}
+      <p class="qmsg">10프레임을 실제 점수 규칙으로 쳐요. 프레임마다 첫 공은 스트라이크를 노리고, 남은 핀은 두 번째 공으로 처리해요. 공은 사람처럼 조준에서 조금씩 빗나가요.</p>
+      <div class="field"><div class="lab"><span>던지는 정확도</span></div><div class="seg">${Object.entries(ACC).map(([k, a]) => `<button data-gacc="${k}" aria-pressed="${GM.acc === k}">${a.name}</button>`).join('')}</div><div class="hint">${ACC[GM.acc].desc}</div></div>
+      <div class="row"><button class="btn primary" id="gStart">${GM.phase === 'end' ? '새 게임' : '게임 시작'}</button>${GM.phase === 'end' ? '<button class="btn" data-am="rec">기록 보기</button>' : ''}</div>
+      ${games.length ? `<p class="note">${games.length}판 · 최고 ${best}점 · 평균 ${Math.round(games.reduce((a, g) => a + g.score, 0) / games.length)}점</p>` : ''}`;
+    return;
+  }
+  const tot = gameTotals(GM.frames), full = GM.standing.length === 10;
+  let html = boardHTML() + `<div class="qtop"><span><b>${GM.f + 1}프레임 · ${GM.ball + 1}구</b></span><span>점수 <b>${lastTotal(tot)}</b></span></div>`;
+  if (GM.phase === 'aim' || GM.phase === 'rolling') {
+    html += `<div class="qleave">${leaveSVG(GM.standing)}<div class="nm">${full ? '스트라이크를 노려요' : leaveName(rackIdFor(GM.standing))}</div></div>
+      <p class="qmsg">${full ? '' : '남은 핀을 처리해요. '}서는 곳과 스팟을 정하고 [던지기]를 누르세요. 처음엔 스트라이크 자리에 서 있어요.</p>
+      <div class="qmsg" id="qNow">${qNowText()}</div>${GM.hint ? `<p class="qmsg">${GM.hint}</p>` : ''}`;
+    html += GM.phase === 'aim'
+      ? `<div class="row"><button class="btn primary" data-g="throw">던지기</button><button class="btn" data-g="hint">힌트 보기</button><button class="btn ghost" data-g="stop">그만하기</button></div>`
+      : '<p class="qmsg">굴러가는 중…</p>';
+  } else {
+    const L = GM.last, fn = footOf(S.hand);
+    const what = L.gutter ? '거터' : L.strike ? '스트라이크!' : L.spare ? '스페어!' : L.left.length ? `${L.knocked}개 · 남은 핀 ${L.left.join('-')}` : `${L.knocked}개`;
+    html += `<div class="qres ${L.strike || L.spare ? 'ok' : 'no'}"><b>${what}</b></div>
+      <p class="qmsg">조준 ${fn} ${fb(L.aim.s)} · 스팟 ${fb(L.aim.t)} → 실제로는 ${fn} ${fb(L.act.s)} · 스팟 ${fb(L.act.t)}로 갔어요.</p>
+      <div class="row"><button class="btn primary" data-g="next">${GM.next ? '다음 공' : '점수 보기'}</button><button class="btn ghost" data-g="stop">그만하기</button></div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ===================== records view =====================
+const MODE_NAME = { free: '직접', answer: '답안지', quiz: '퀴즈', 'quiz+': '퀴즈 연습', rec: '직접', game: '게임' };
+let recClearArm = false;
+function renderRecords() {
+  const el = $('recBody'); if (!el) return;
+  const p = curPlayer();
+  if (!p) { $('recTag').textContent = ''; el.innerHTML = '<p class="empty">선수를 먼저 골라 주세요.</p>'; return; }
+  $('recTag').textContent = p.name;
+  const r = recOf(p.id), th = r.throws, qz = r.quizzes, gm = r.games;
+  const full = th.filter(x => x.r === 'full'), spare = th.filter(x => x.r !== 'full');
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+  const strikes = full.filter(x => x.ok).length, spOk = spare.filter(x => x.ok).length;
+  const bestQ = qz.length ? Math.max(...qz.map(q => Math.round(q.score / q.n * 100))) : null;
+  const bestG = gm.length ? Math.max(...gm.map(g => g.score)) : null, avgG = gm.length ? Math.round(gm.reduce((a, g) => a + g.score, 0) / gm.length) : null;
+  const by = {};
+  for (const x of spare) { const o = by[x.r] || (by[x.r] = { n: 0, ok: 0 }); o.n++; if (x.ok) o.ok++; }
+  const leaves = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
+  const qkind = q => `${(q.kind || 'stand') === 'move' ? '옮기기' : '어디 설까'}${q.diff === 'both' ? ' (발+스팟)' : ''}`;
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="k">던진 공</div><div class="v">${th.length}<small>개</small></div></div>
+      <div class="stat"><div class="k">스트라이크</div><div class="v">${strikes}<small>/ ${full.length} · ${pct(strikes, full.length)}</small></div></div>
+      <div class="stat"><div class="k">스페어 처리</div><div class="v">${spOk}<small>/ ${spare.length} · ${pct(spOk, spare.length)}</small></div></div>
+      <div class="stat"><div class="k">퀴즈</div><div class="v">${qz.length}<small>회${bestQ !== null ? ` · 최고 ${bestQ}점` : ''}</small></div></div>
+      <div class="stat"><div class="k">게임</div><div class="v">${gm.length}<small>판${bestG !== null ? ` · 최고 ${bestG}점` : ''}</small></div></div>
+      <div class="stat"><div class="k">게임 평균</div><div class="v">${avgG !== null ? avgG : '-'}<small>${avgG !== null ? '점' : ''}</small></div></div>
+    </div>
+    <div><div class="ansgroup">남은 핀별 처리율</div>${leaves.length ? `<div class="rtable-wrap"><table class="rt"><thead><tr><th>남은 핀</th><th class="n">시도</th><th class="n">처리</th><th>처리율</th></tr></thead><tbody>${leaves.map(k => { const o = by[k], v = Math.round(o.ok / o.n * 100); return `<tr><td>${leaveName(k, false)}</td><td class="n">${o.n}</td><td class="n">${o.ok}</td><td><div class="row" style="flex-wrap:nowrap;gap:6px"><div class="bar"><i style="width:${v}%"></i></div><span class="num" style="font-size:12px">${v}%</span></div></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">아직 스페어 기록이 없어요. 답안지·퀴즈·게임으로 연습해 보세요.</p>'}</div>
+    <div><div class="ansgroup">최근 게임</div>${gm.length ? `<div class="rtable-wrap"><table class="rt"><tbody>${gm.slice(-8).reverse().map(g => `<tr><td>${fmtDate(g.t)}</td><td>${(ACC[g.acc] || {}).name || ''}</td><td class="n">${g.score}점</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">아직 게임 기록이 없어요.</p>'}</div>
+    <div><div class="ansgroup">최근 퀴즈</div>${qz.length ? `<div class="rtable-wrap"><table class="rt"><tbody>${qz.slice(-8).reverse().map(q => `<tr><td>${fmtDate(q.t)}</td><td>${qkind(q)}</td><td class="n">${q.score} / ${q.n}</td><td class="n">${Math.round(q.score / q.n * 100)}점</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">아직 퀴즈 기록이 없어요.</p>'}</div>
+    <div><div class="ansgroup">최근 던진 공</div>${th.length ? `<div class="rtable-wrap"><table class="rt"><tbody>${th.slice(-12).reverse().map(x => `<tr><td>${fmtDate(x.t)}</td><td>${MODE_NAME[x.m] || x.m}</td><td>${x.r === 'full' ? '풀 랙' : rackOf(x.r).name}</td><td class="n">${fb(x.s)} / ${fb(x.tg)}</td><td>${x.ok ? (x.r === 'full' ? '스트라이크' : '처리') : x.g ? '거터' : '남음 ' + x.st.join('-')}</td></tr>`).join('')}</tbody></table></div><p class="note">숫자는 조준한 발 / 스팟 보드예요.</p>` : '<p class="empty">아직 던진 공이 없어요.</p>'}</div>
+    <p class="note">기록은 이 기기(이 브라우저)에만 저장돼요.${STORE_OK ? '' : ' 지금 브라우저는 저장을 막고 있어요.'}</p>
+    <div class="row"><button class="btn danger" id="recClear">${recClearArm ? '정말 지울까요? 한 번 더 누르세요' : '이 선수 기록 지우기'}</button></div>`;
+}
+
+// ===================== app-level clicks =====================
+function setAppMode(m) {
+  if (m === APPMODE) return;
+  if (APPMODE === 'quiz' && quizActive()) { Q.phase = 'idle'; Object.assign(S, Q.lane || {}); restoreLine(); }
+  const paused = APPMODE === 'game' && gameActive();
+  if (paused) { anim = null; restoreLine(); }               // the game waits; the frame is set up again on return
+  APPMODE = m; THROWN = false; GHOST = null; save(); layout();
+  if (m === 'game' && gameActive()) { if (GM.phase === 'after') gameNext(); else gameSetup(); }
+}
+function onAppClick(b, ds) {
+  if (ds.am) { setAppMode(ds.am); return true; }
+  if (b.id === 'pchip') { openPicker(); return true; }
+  if (ds.pick) { const p = PLAYERS.find(q => q.id === ds.pick); if (p) { $('picker').hidden = true; applyPlayer(p); toast(`${p.name} 선수로 시작해요`); } return true; }
+  if (ds.pedit) { newPF(PLAYERS.find(q => q.id === ds.pedit)); renderPicker(); return true; }
+  if (ds.pdel) { pdel(ds.pdel); return true; }
+  if (b.id === 'pNew') { newPF(null); renderPicker(); return true; }
+  if (b.id === 'pClose') { closePicker(); return true; }
+  if (ds.pf) { pfAction(ds.pf); return true; }
+  if (ds.ansgo) {
+    const a = answerFor(ds.ansgo);
+    if (a.ok) { Object.assign(S, { rack: ds.ansgo, stance: a.stance, target: a.target, stanceFt: a.base.stanceFt, row: 'arrow', goal: a.key }); update(); jumpTo('approach'); setTimeout(play, 350); }
+    return true;
+  }
+  if (ds.qk) { Q.kind = ds.qk; renderQuiz(); return true; }
+  if (ds.qn) { Q.n = +ds.qn; renderQuiz(); return true; }
+  if (ds.qd) { Q.diff = ds.qd; renderQuiz(); return true; }
+  if (b.id === 'qStart') { quizStart(); return true; }
+  if (ds.mv !== undefined) { moveChoose(+ds.mv); return true; }
+  if (ds.q) {
+    if (ds.q === 'throw') play();
+    else if (ds.q === 'next') quizNext();
+    else if (ds.q === 'stop') quizStop();
+    else if (ds.q === 'model') { const a = Q.items[Q.i].ans; Object.assign(S, { stance: a.stance, target: a.target }); update(); setTimeout(play, 60); }
+    return true;
+  }
+  if (ds.gacc) { GM.acc = ds.gacc; renderGame(); return true; }
+  if (b.id === 'gStart') { gameStart(); return true; }
+  if (ds.g) {
+    if (ds.g === 'throw') gameThrow();
+    else if (ds.g === 'hint') gameHint();
+    else if (ds.g === 'next') gameNext();
+    else if (ds.g === 'stop') gameStop();
+    return true;
+  }
+  if (b.id === 'recClear') {
+    const p = curPlayer(); if (!p) return true;
+    if (!recClearArm) { recClearArm = true; renderRecords(); setTimeout(() => { recClearArm = false; if (APPMODE === 'rec') renderRecords(); }, 3500); return true; }
+    recClearArm = false; REC[p.id] = { throws: [], quizzes: [], games: [] }; saveStore(); renderRecords(); toast('기록을 지웠어요');
+    return true;
+  }
+  if (b.id === 'saveLine') {
+    const p = curPlayer(); if (!p) { openPicker(); return true; }
+    Object.assign(p, { hand: S.hand, level: S.level, stance: S.stance, target: S.target, stanceFt: S.stanceFt, offset: S.offset, drift: S.drift });
+    saveStore(); syncPlayerChip(); toast(`${p.name} 스트라이크 라인 저장: 발 ${fb(S.stance)} · 스팟 ${fb(S.target)}`);
+    return true;
+  }
+  return false;
+}
+
+// ===================== layout (PC vs phone) =====================
+const G = id => $(id);
+function autoMode() { return (window.innerWidth < 860 || (matchMedia('(pointer:coarse)').matches && window.innerWidth < 1024)) ? 'm' : 'pc'; }
+function layout() {
+  if (!MODE_LOCK || !MODE) MODE = autoMode();
+  const app = $('app'); app.className = MODE; app.dataset.am = APPMODE;
+  $('modePC').setAttribute('aria-pressed', String(MODE === 'pc')); $('modeM').setAttribute('aria-pressed', String(MODE === 'm'));
+  document.querySelectorAll('button[data-am]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.am === APPMODE)));
+  const hold = $('groups');
+  ['gResult', 'gBall', 'gOil', 'gStance', 'gSpot', 'gNums', 'gRack', 'gHelp', 'gTips', 'gAnswer', 'gQuiz', 'gGame', 'gRecords'].forEach(id => hold.appendChild(G(id)));
+  const inQuiz = quizActive(), inGame = gameActive();
+  const quizL = inQuiz ? (Q.kind === 'move' ? ['gNums'] : Q.diff === 'both' ? ['gStance', 'gSpot'] : ['gStance']) : ['gBall', 'gOil', 'gStance', 'gSpot'];
+  const gameL = inGame ? ['gStance', 'gSpot'] : ['gBall', 'gOil', 'gStance', 'gSpot'];
+  if (MODE === 'pc') {
+    const L = $('colL'), R = $('colR');
+    const set = {
+      free: [['gBall', 'gOil', 'gStance', 'gSpot', 'gRack', 'gHelp'], ['gResult', 'gNums', 'gTips']],
+      answer: [['gBall', 'gOil', 'gStance', 'gSpot'], ['gResult', 'gAnswer']],
+      quiz: [quizL, ['gQuiz', 'gResult']],
+      game: [gameL, ['gGame', 'gResult']],
+      rec: [['gBall', 'gOil', 'gStance', 'gSpot', 'gRack', 'gHelp'], ['gRecords']]
+    }[APPMODE] || [[], []];
+    set[0].forEach(id => L.appendChild(G(id))); set[1].forEach(id => R.appendChild(G(id)));
+  } else {
+    const P = $('tabpanel');
+    let ids;
+    if (APPMODE === 'free') {
+      const map = { stance: ['gStance'], spot: ['gSpot'], ball: ['gBall', 'gOil'], practice: ['gRack', 'gHelp'], nums: ['gNums', 'gTips'] };
+      ids = map[TAB] || map.stance;
+      document.querySelectorAll('button[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === TAB)));
+    } else ids = APPMODE === 'answer' ? ['gAnswer'] : APPMODE === 'quiz' ? ['gQuiz', ...(inQuiz && Q.kind === 'stand' ? quizL : [])] : APPMODE === 'game' ? ['gGame', ...(inGame ? gameL : [])] : ['gRecords'];
+    ids.forEach(id => P.appendChild(G(id)));
+  }
+  sync(); draw();
+  if (APPMODE === 'answer') renderAnswers(); else if (APPMODE === 'quiz') renderQuiz(); else if (APPMODE === 'game') renderGame(); else if (APPMODE === 'rec') renderRecords();
+}
+new ResizeObserver(() => draw()).observe($('lanewrap'));
+new ResizeObserver(() => draw()).observe(scroller);
+new ResizeObserver(() => draw()).observe(miniScroll);
+['deck', 'deckM'].forEach(id => new ResizeObserver(() => draw()).observe($(id)));
+window.addEventListener('resize', () => { if (!MODE_LOCK) { const m = autoMode(); if (m !== MODE) { MODE = m; layout(); } } });
+
+// ===================== start =====================
+buildHooks();
+recompute();
+layout();
+requestAnimationFrame(() => { drawAll(); jumpTo('approach', false); draw(); });
+if (!curPlayer()) { CUR = null; openPicker(); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+</body></html>
